@@ -40,7 +40,7 @@ const partners = [
   },
   {
     name: "FlexPay",
-    logo: "https://cdn.document360.io/ff52d920-99b4-4c2b-9b32-5d5fe9700cb0/Images/Documentation/FlexpayLogo-FullColor-V(1).png",
+    logo: "/partners/flexpay.svg",
     alt: "FlexPay – Buy Now Pay Later",
     label: "FlexPay Partner",
   },
