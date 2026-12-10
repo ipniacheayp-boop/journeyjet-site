@@ -1,109 +1,91 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { z } from "npm:zod@3.23.8";
+import { corsHeaders, getCaller, json, REVIEW_CATEGORIES, serviceClient } from "../_shared/siteReviews.ts";
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+const Body = z.object({
+  displayName: z.string().trim().min(2).max(50),
+  rating: z.number().int().min(1).max(5),
+  category: z.enum(REVIEW_CATEGORIES),
+  title: z.string().trim().min(3).max(100),
+  body: z.string().trim().min(30).max(1500),
+  bookingReference: z.string().trim().max(40).optional().or(z.literal("")),
+  website: z.string().max(0).optional().or(z.literal("")), // honeypot
+  elapsedMs: z.number().min(0).optional(),
+});
+
+const LINK_RE = /(https?:\/\/|www\.)/gi;
 
 serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
-  }
-
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   try {
-    const supabase = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
-      {
-        global: {
-          headers: { Authorization: req.headers.get('Authorization')! },
-        },
+    const { user } = await getCaller(req);
+    if (!user) return json({ error: "Please sign in to write a review." }, 401);
+
+    const parsed = Body.safeParse(await req.json().catch(() => ({})));
+    if (!parsed.success) return json({ error: "Please check the form and try again.", issues: parsed.error.flatten().fieldErrors }, 400);
+    const input = parsed.data;
+
+    // Spam protection: honeypot, too-fast submissions, link stuffing.
+    if (input.website || (input.elapsedMs !== undefined && input.elapsedMs < 4000)) {
+      return json({ error: "We couldn't accept this review. Please try again." }, 400);
+    }
+    if ((input.body.match(LINK_RE) ?? []).length > 0) {
+      return json({ error: "Please remove links from your review." }, 400);
+    }
+
+    const db = serviceClient();
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const { count: recent } = await db
+      .from("site_reviews")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .gte("created_at", since);
+    if ((recent ?? 0) > 0) return json({ error: "You can submit one review every 24 hours." }, 429);
+
+    // Booking verification: only when the reference belongs to this user's confirmed booking.
+    let verification_status = "unverified";
+    let booking_reference: string | null = null;
+    const ref = input.bookingReference?.trim();
+    if (ref) {
+      const isUuid = /^[0-9a-f-]{36}$/i.test(ref);
+      const orFilter = [`duffel_booking_reference.eq.${ref.toUpperCase()}`, `amadeus_pnr.eq.${ref.toUpperCase()}`];
+      if (isUuid) orFilter.push(`id.eq.${ref}`);
+      const { data: booking } = await db
+        .from("bookings")
+        .select("id")
+        .eq("user_id", user.id)
+        .eq("status", "confirmed")
+        .or(orFilter.join(","))
+        .limit(1)
+        .maybeSingle();
+      if (!booking) {
+        return json({ error: "We couldn't find a confirmed booking with that reference on your account. Leave it blank to submit without verification." }, 400);
       }
-    );
-
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user) {
-      return new Response(
-        JSON.stringify({ error: 'Unauthorized' }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      verification_status = "verified";
+      booking_reference = ref.toUpperCase();
     }
 
-    const { rating, title, body, displayName, allowAnonymous, country, bookingType } = await req.json();
-
-    // Validate input
-    if (!rating || rating < 1 || rating > 5) {
-      return new Response(
-        JSON.stringify({ error: 'Rating must be between 1 and 5' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    if (!body || body.length < 20 || body.length > 1000) {
-      return new Response(
-        JSON.stringify({ error: 'Review body must be between 20 and 1000 characters' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    // Check for recent reviews from same user (24 hour limit)
-    const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-    const { data: recentReview } = await supabase
-      .from('site_reviews')
-      .select('id')
-      .eq('user_id', user.id)
-      .gte('created_at', twentyFourHoursAgo)
-      .eq('is_deleted', false)
-      .single();
-
-    if (recentReview) {
-      return new Response(
-        JSON.stringify({ error: 'You can only submit one review per 24 hours' }),
-        { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    // Get user profile for display name
-    let finalDisplayName = displayName;
-    if (!allowAnonymous && !displayName) {
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('name')
-        .eq('id', user.id)
-        .single();
-      
-      finalDisplayName = profile?.name?.split(' ')[0] || 'Anonymous';
-    }
-
-    // Insert review
-    const { data: review, error: insertError } = await supabase
-      .from('site_reviews')
+    const { data, error } = await db
+      .from("site_reviews")
       .insert({
-        user_id: allowAnonymous ? null : user.id,
-        display_name: finalDisplayName || 'Anonymous',
-        title: title || null,
-        body,
-        rating,
-        country: country || null,
-        booking_type: bookingType || null,
+        user_id: user.id,
+        display_name: input.displayName,
+        title: input.title,
+        body: input.body,
+        rating: input.rating,
+        category: input.category,
+        source: "customer",
+        moderation_status: "pending",
+        verification_status,
+        booking_reference,
+        demo: false,
       })
-      .select()
+      .select("id, moderation_status, verification_status")
       .single();
-
-    if (insertError) throw insertError;
-
-    console.log('Site review created:', review);
-
-    return new Response(
-      JSON.stringify({ data: review }),
-      { status: 201, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
-  } catch (error: any) {
-    console.error('Error creating site review:', error);
-    return new Response(
-      JSON.stringify({ error: 'Unable to submit your review. Please try again.', code: 'SERVICE_ERROR' }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
+    if (error) throw error;
+    return json({ data }, 201);
+  } catch (e) {
+    console.error("site-reviews-create", e);
+    return json({ error: "Unable to submit your review. Please try again." }, 500);
   }
 });

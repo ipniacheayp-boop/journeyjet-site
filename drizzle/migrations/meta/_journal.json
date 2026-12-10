@@ -43,6 +43,13 @@
       "when": 1796925260523,
       "tag": "0005_saved_trips_policy_perf",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796926750716,
+      "tag": "0006_site_reviews_moderation",
+      "breakpoints": true
     }
   ]
 }

@@ -1,91 +1,86 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { z } from "npm:zod@3.23.8";
+import { corsHeaders, getCaller, json, REVIEW_CATEGORIES, serviceClient } from "../_shared/siteReviews.ts";
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+const Fields = {
+  displayName: z.string().trim().min(2).max(50),
+  rating: z.number().int().min(1).max(5),
+  category: z.enum(REVIEW_CATEGORIES),
+  title: z.string().trim().min(3).max(100),
+  body: z.string().trim().min(30).max(1500),
 };
 
+const Body = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("approve"), reviewId: z.string().uuid() }),
+  z.object({ action: z.literal("reject"), reviewId: z.string().uuid() }),
+  z.object({ action: z.literal("remove"), reviewId: z.string().uuid() }),
+  z.object({
+    action: z.literal("edit"),
+    reviewId: z.string().uuid(),
+    displayName: Fields.displayName.optional(),
+    rating: Fields.rating.optional(),
+    category: Fields.category.optional(),
+    title: Fields.title.optional(),
+    body: Fields.body.optional(),
+  }),
+  z.object({ action: z.literal("create_testimonial"), ...Fields }),
+]);
+
 serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
-  }
-
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   try {
-    const supabase = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
-      {
-        global: {
-          headers: { Authorization: req.headers.get('Authorization')! },
-        },
-      }
-    );
+    const { user, isAdmin } = await getCaller(req);
+    if (!user) return json({ error: "Unauthorized" }, 401);
+    if (!isAdmin) return json({ error: "Forbidden" }, 403);
 
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user) {
-      return new Response(
-        JSON.stringify({ error: 'Unauthorized' }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+    const parsed = Body.safeParse(await req.json().catch(() => ({})));
+    if (!parsed.success) return json({ error: "Invalid request", issues: parsed.error.flatten() }, 400);
+    const input = parsed.data;
+    const db = serviceClient();
+    const now = new Date().toISOString();
+
+    if (input.action === "create_testimonial") {
+      const { data, error } = await db
+        .from("site_reviews")
+        .insert({
+          user_id: null,
+          display_name: input.displayName,
+          rating: input.rating,
+          category: input.category,
+          title: input.title,
+          body: input.body,
+          source: "admin",
+          verification_status: "unverified",
+          moderation_status: "approved",
+          moderated_at: now,
+          moderated_by: user.id,
+          demo: false,
+        })
+        .select("id")
+        .single();
+      if (error) throw error;
+      return json({ data }, 201);
     }
 
-    const url = new URL(req.url);
-    const reviewId = url.pathname.split('/').pop();
-    const { rating, title, body, isFeatured, isDeleted } = await req.json();
-
-    // Validate input if provided
-    if (rating !== undefined && (rating < 1 || rating > 5)) {
-      return new Response(
-        JSON.stringify({ error: 'Rating must be between 1 and 5' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+    let patch: Record<string, unknown> = { updated_at: now };
+    if (input.action === "approve" || input.action === "reject") {
+      patch = { ...patch, moderation_status: input.action === "approve" ? "approved" : "rejected", moderated_at: now, moderated_by: user.id };
+    } else if (input.action === "remove") {
+      patch = { ...patch, is_deleted: true, moderated_at: now, moderated_by: user.id };
+    } else {
+      if (input.displayName !== undefined) patch.display_name = input.displayName;
+      if (input.rating !== undefined) patch.rating = input.rating;
+      if (input.category !== undefined) patch.category = input.category;
+      if (input.title !== undefined) patch.title = input.title;
+      if (input.body !== undefined) patch.body = input.body;
     }
 
-    if (body !== undefined && (body.length < 20 || body.length > 1000)) {
-      return new Response(
-        JSON.stringify({ error: 'Review body must be between 20 and 1000 characters' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    // Build update object
-    const updateData: any = { updated_at: new Date().toISOString() };
-    if (rating !== undefined) updateData.rating = rating;
-    if (title !== undefined) updateData.title = title;
-    if (body !== undefined) updateData.body = body;
-    if (isFeatured !== undefined) updateData.is_featured = isFeatured;
-    if (isDeleted !== undefined) updateData.is_deleted = isDeleted;
-
-    // Update review (RLS will ensure user owns it or is admin)
-    const { data: review, error: updateError } = await supabase
-      .from('site_reviews')
-      .update(updateData)
-      .eq('id', reviewId)
-      .select()
-      .single();
-
-    if (updateError) {
-      if (updateError.code === 'PGRST116') {
-        return new Response(
-          JSON.stringify({ error: 'Review not found or you do not have permission to update it' }),
-          { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
-      throw updateError;
-    }
-
-    console.log('Site review updated:', review);
-
-    return new Response(
-      JSON.stringify({ data: review }),
-      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
-  } catch (error: any) {
-    console.error('Error updating site review:', error);
-    return new Response(
-      JSON.stringify({ error: error.message || 'Internal server error' }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
+    const { data, error } = await db.from("site_reviews").update(patch).eq("id", input.reviewId).select("id").maybeSingle();
+    if (error) throw error;
+    if (!data) return json({ error: "Review not found" }, 404);
+    return json({ data });
+  } catch (e) {
+    console.error("site-reviews-update", e);
+    return json({ error: "Unable to update the review." }, 500);
   }
 });

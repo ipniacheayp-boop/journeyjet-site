@@ -36,39 +36,6 @@ const TrustBadges = () => {
     },
   ];
 
-  const platforms = [
-    {
-      name: "Google",
-      rating: "4.1",
-      reviews: "143 reviews",
-      logo: "https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_2015_logo.svg",
-    },
-    {
-      name: "Sitejabber",
-      rating: "4.7",
-      reviews: "189 reviews",
-      logo: "https://m.bbb.org/prod/ProfileImages/2023/ee858f63-8ffb-4758-94f1-80cd0b3c2fbc.png",
-    },
-    {
-      name: "Reviews.io",
-      rating: "4.1",
-      reviews: "156 reviews",
-      logo: "https://cdn.prod.website-files.com/642419dd2be643c50e400f66/66e00d77b400163fc0d831d0_4d3b0b51312903ee62e3ff7df64fc4af_reviewsio-logo.svg",
-    },
-    {
-      name: "Facebook",
-      rating: "4.4",
-      reviews: "112 reviews",
-      logo: "https://upload.wikimedia.org/wikipedia/commons/9/93/Facebook_logo_%282023%29.svg",
-    },
-    {
-      name: "ResellerRatings",
-      rating: "4.6",
-      reviews: "168 reviews",
-      logo: "https://www.hubspot.com/hubfs/Reseller%20Ratings-2.svg",
-    },
-  ];
-
   return (
     <section
       className="py-20 bg-slate-50 dark:bg-slate-900/40 border-y border-slate-200 dark:border-slate-800"
@@ -85,7 +52,7 @@ const TrustBadges = () => {
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 max-w-6xl mx-auto mb-20">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 max-w-6xl mx-auto ">
           {stats.map((stat) => {
             const Icon = stat.icon;
 
@@ -125,54 +92,6 @@ const TrustBadges = () => {
           })}
         </div>
 
-        <div className="max-w-6xl mx-auto border-t border-slate-200 dark:border-slate-800 pt-16">
-          <p className="text-center text-xs font-semibold tracking-widest text-slate-500 uppercase mb-10">
-            {tText("Verified Independent Reviews")}</p>
-
-          <div className="grid grid-cols-2 lg:grid-cols-6 gap-6">
-            {platforms.map((item) => (
-              <div
-                key={item.name}
-                className="group rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-5 text-center flex flex-col items-center justify-center transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:border-primary/20 hover:shadow-primary/5"
-              >
-                {/* Logo Pill */}
-                <div className="h-12 w-full px-2 flex items-center justify-center mb-4 bg-slate-50 dark:bg-slate-200 rounded-xl transition-colors duration-300 group-hover:bg-slate-100 dark:group-hover:bg-white">
-                  <img
-                    src={item.logo}
-                    alt={`${item.name} logo`}
-                    title={`${item.name} traveler reviews — Tripile trust ratings USA`}
-                    className="h-5 w-auto object-contain transition-transform duration-500 group-hover:scale-105"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-
-                {/* Rating & Stars */}
-                <div className="flex flex-col items-center gap-1.5 mb-2">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-slate-900 dark:text-white font-extrabold text-base">{item.rating}</span>
-                    <div className="flex -space-x-0.5">
-                      {[...Array(5)].map((_, i) => (
-                        <Star
-                          key={i}
-                          className={`w-3.5 h-3.5 ${
-                            i < Math.round(Number(item.rating))
-                              ? "fill-amber-400 text-amber-400"
-                              : "fill-slate-100 text-slate-100 dark:fill-slate-800 dark:text-slate-800"
-                          }`}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="text-[10px] sm:text-[11px] font-medium text-slate-500 uppercase tracking-widest">
-                  {item.reviews}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
       </div>
     </section>
   );

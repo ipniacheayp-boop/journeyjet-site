@@ -1,337 +1,248 @@
-import { useState, useEffect } from 'react';
-import { useSiteReviews } from '@/hooks/useSiteReviews';
-import { useAdminSettings } from '@/hooks/useAdminSettings';
-import { SiteReviewCard } from './SiteReviewCard';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
-import { Tabs, TabsList, TabsTrigger } from './ui/tabs';
-import { Input } from './ui/input';
-import { Button } from './ui/button';
-import { Badge } from './ui/badge';
-import { Switch } from './ui/switch';
-import { Label } from './ui/label';
-import { Alert, AlertDescription, AlertTitle } from './ui/alert';
-import { Search, Loader2, TrendingUp, Star, MessageSquare, AlertTriangle, Trash, BarChart3 } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
-import { toast } from '@/hooks/use-toast';
-import { useNavigate } from 'react-router-dom';
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
+import { Tabs, TabsList, TabsTrigger } from "./ui/tabs";
+import { Button } from "./ui/button";
+import { Badge } from "./ui/badge";
+import { Input } from "./ui/input";
+import { Textarea } from "./ui/textarea";
+import { Label } from "./ui/label";
+import { Loader2, Star, Check, X, Trash, Pencil, Plus } from "lucide-react";
+import { toast } from "@/hooks/use-toast";
+import {
+  AdminReview,
+  AdminReviewAction,
+  CATEGORY_LABELS,
+  REVIEW_CATEGORIES,
+  ReviewCategory,
+  fetchAdminReviews,
+  moderateReview,
+  validateReviewForm,
+} from "@/lib/siteReviews";
+
+type Status = "pending" | "approved" | "rejected" | "all";
+
+interface Draft {
+  displayName: string;
+  rating: number;
+  category: ReviewCategory | "";
+  title: string;
+  body: string;
+}
+
+const emptyDraft: Draft = { displayName: "", rating: 5, category: "", title: "", body: "" };
+
+const ReviewEditor = ({
+  initial,
+  submitLabel,
+  busy,
+  onSubmit,
+  onCancel,
+}: {
+  initial: Draft;
+  submitLabel: string;
+  busy: boolean;
+  onSubmit: (d: Draft) => void;
+  onCancel: () => void;
+}) => {
+  const [d, setD] = useState<Draft>(initial);
+  const errors = validateReviewForm(d);
+  const valid = Object.keys(errors).length === 0;
+  return (
+    <div className="space-y-3 rounded-lg border border-border p-4">
+      <div className="grid gap-3 sm:grid-cols-3">
+        <div>
+          <Label htmlFor="adm-name">Name</Label>
+          <Input id="adm-name" value={d.displayName} onChange={(e) => setD({ ...d, displayName: e.target.value })} />
+        </div>
+        <div>
+          <Label htmlFor="adm-rating">Rating</Label>
+          <select
+            id="adm-rating"
+            value={d.rating}
+            onChange={(e) => setD({ ...d, rating: Number(e.target.value) })}
+            className="h-10 w-full rounded-md border border-input bg-background px-2 text-sm"
+          >
+            {[5, 4, 3, 2, 1].map((n) => (
+              <option key={n} value={n}>
+                {n} stars
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <Label htmlFor="adm-category">Category</Label>
+          <select
+            id="adm-category"
+            value={d.category}
+            onChange={(e) => setD({ ...d, category: e.target.value as ReviewCategory })}
+            className="h-10 w-full rounded-md border border-input bg-background px-2 text-sm"
+          >
+            <option value="">Choose…</option>
+            {REVIEW_CATEGORIES.map((c) => (
+              <option key={c} value={c}>
+                {CATEGORY_LABELS[c]}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+      <div>
+        <Label htmlFor="adm-title">Title</Label>
+        <Input id="adm-title" value={d.title} onChange={(e) => setD({ ...d, title: e.target.value })} />
+      </div>
+      <div>
+        <Label htmlFor="adm-body">Review text</Label>
+        <Textarea id="adm-body" rows={4} value={d.body} onChange={(e) => setD({ ...d, body: e.target.value })} />
+        {!valid && <p className="mt-1 text-xs text-muted-foreground">{Object.values(errors)[0]}</p>}
+      </div>
+      <div className="flex gap-2">
+        <Button size="sm" disabled={!valid || busy} onClick={() => onSubmit(d)}>
+          {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          {submitLabel}
+        </Button>
+        <Button size="sm" variant="outline" onClick={onCancel}>
+          Cancel
+        </Button>
+      </div>
+    </div>
+  );
+};
 
 export const SiteReviewsAdmin = () => {
-  const navigate = useNavigate();
-  const [filter, setFilter] = useState('recent');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [showDemoReviews, setShowDemoReviews] = useState(false);
-  const { 
-    reviews, 
-    loading, 
-    averageRating, 
-    totalReviews,
-    ratingDistribution,
-    updateReview,
-    markHelpful,
-    refetch,
-  } = useSiteReviews(filter);
-  
-  const { getSetting, updateSetting, purgeDemoReviews, loading: settingsLoading } = useAdminSettings();
+  const qc = useQueryClient();
+  const [status, setStatus] = useState<Status>("pending");
+  const [editing, setEditing] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
 
-  const [filteredReviews, setFilteredReviews] = useState(reviews);
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["admin-site-reviews", status],
+    queryFn: () => fetchAdminReviews(status),
+  });
 
-  useEffect(() => {
-    loadSettings();
-  }, []);
+  const mutation = useMutation({
+    mutationFn: (p: AdminReviewAction) => moderateReview(p),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin-site-reviews"] });
+      qc.invalidateQueries({ queryKey: ["site-reviews"] });
+      setEditing(null);
+      setAdding(false);
+      toast({ title: "Saved" });
+    },
+    onError: (e: Error) => toast({ title: "Error", description: e.message, variant: "destructive" }),
+  });
 
-  const loadSettings = async () => {
-    const setting = await getSetting('show_demo_reviews');
-    if (setting) {
-      setShowDemoReviews(setting.value?.enabled || false);
-    }
-  };
-
-  useEffect(() => {
-    if (searchQuery.trim()) {
-      setFilteredReviews(
-        reviews.filter(review => 
-          review.display_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          review.body.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          review.title?.toLowerCase().includes(searchQuery.toLowerCase())
-        )
-      );
-    } else {
-      setFilteredReviews(reviews);
-    }
-  }, [searchQuery, reviews]);
-
-  const handleToggleDemoReviews = async (enabled: boolean) => {
-    setShowDemoReviews(enabled);
-    await updateSetting('show_demo_reviews', { enabled });
-    refetch();
-  };
-
-  const handlePurgeDemoReviews = async () => {
-    if (confirm('Are you sure you want to permanently delete ALL demo reviews? This cannot be undone.')) {
-      await purgeDemoReviews();
-      refetch();
-    }
-  };
-
-  const handleToggleFeatured = async (reviewId: string, currentStatus: boolean) => {
-    await updateReview(reviewId, { isFeatured: !currentStatus });
-  };
-
-  const handleDelete = async (reviewId: string) => {
-    if (confirm('Are you sure you want to delete this review?')) {
-      await updateReview(reviewId, { isDeleted: true });
-    }
-  };
-
-  const calculateReviewsPerDay = () => {
-    const now = new Date();
-    const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-    const recentReviews = reviews.filter(r => new Date(r.created_at) > thirtyDaysAgo);
-    return (recentReviews.length / 30).toFixed(1);
-  };
+  const act = (p: AdminReviewAction) => mutation.mutate(p);
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold">Site Reviews Management</h2>
-        <Button variant="outline" onClick={() => navigate('/reviews/analytics')}>
-          <BarChart3 className="mr-2 h-4 w-4" />
-          View Analytics
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-2xl font-bold">Customer reviews</h2>
+          <p className="text-sm text-muted-foreground">
+            New reviews stay hidden until you approve them. Only approved reviews appear on the site and in the rating summary.
+          </p>
+        </div>
+        <Button onClick={() => setAdding(true)} disabled={adding}>
+          <Plus className="mr-2 h-4 w-4" /> Add testimonial
         </Button>
       </div>
 
-      {/* Security Warning */}
-      <Alert variant="destructive">
-        <AlertTriangle className="h-4 w-4" />
-        <AlertTitle>Demo Reviews - For Testing Only</AlertTitle>
-        <AlertDescription>
-          Demo reviews are for development and testing purposes only. Adding fake public reviews is fraudulent and violates platform policies. 
-          <strong> Do NOT enable demo reviews on the live public site.</strong>
-        </AlertDescription>
-      </Alert>
-
-      {/* Demo Review Controls */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Review Management</CardTitle>
-          <CardDescription>Manage reviews for UI testing and production</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="border-b pb-4">
-            <h3 className="font-semibold mb-2">Real Reviews (Production)</h3>
-            <p className="text-sm text-muted-foreground mb-3">
-              Seed realistic USA customer reviews for your production site. These will appear as authentic customer reviews.
-            </p>
-            <Button
-              variant="default"
-              onClick={async () => {
-                if (confirm('This will add 1000 realistic USA customer reviews. Continue?')) {
-                  try {
-                    const { data } = await supabase.functions.invoke('seed-real-reviews', {
-                      body: { count: 1000 },
-                    });
-                    toast({
-                      title: 'Success',
-                      description: `Added ${data.inserted} real customer reviews`,
-                    });
-                    refetch();
-                  } catch (error: any) {
-                    toast({
-                      title: 'Error',
-                      description: 'Failed to seed reviews',
-                      variant: 'destructive',
-                    });
-                  }
-                }
-              }}
-              disabled={settingsLoading}
-            >
-              Seed 1000 Real Reviews
-            </Button>
-          </div>
-
-          <div className="border-b pb-4">
-            <h3 className="font-semibold mb-2">Demo Reviews (Testing Only)</h3>
-            <div className="flex items-center justify-between mb-3">
-              <div className="space-y-0.5">
-                <Label htmlFor="demo-toggle">Show demo reviews on site</Label>
-                <p className="text-sm text-muted-foreground">
-                  When enabled, demo reviews will be visible on the public site (for testing only)
-                </p>
-              </div>
-              <Switch
-                id="demo-toggle"
-                checked={showDemoReviews}
-                onCheckedChange={handleToggleDemoReviews}
-                disabled={settingsLoading}
-              />
-            </div>
-          </div>
-          
-          <div className="flex items-center justify-between pt-2">
-            <div className="space-y-0.5">
-              <Label>Purge all demo reviews</Label>
-              <p className="text-sm text-muted-foreground">
-                Permanently delete all demo/test reviews from the database
-              </p>
-            </div>
-            <Button
-              variant="destructive"
-              onClick={handlePurgeDemoReviews}
-              disabled={settingsLoading}
-            >
-              <Trash className="w-4 h-4 mr-2" />
-              Purge Demo Reviews
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-      {/* Metrics Cards */}
-      <div className="grid gap-4 md:grid-cols-3">
+      {adding && (
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Average Rating</CardTitle>
-            <Star className="h-4 w-4 text-muted-foreground" />
+          <CardHeader>
+            <CardTitle className="text-base">Add a testimonial</CardTitle>
+            <CardDescription>
+              Only add feedback a real customer gave you (for example by email or phone). It is published right away with an
+              "Added by Tripile team" label so visitors know it wasn't submitted through the site.
+            </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{averageRating.toFixed(1)} / 5.0</div>
-            <p className="text-xs text-muted-foreground">
-              Based on {totalReviews} reviews
-            </p>
+            <ReviewEditor
+              initial={emptyDraft}
+              submitLabel="Publish testimonial"
+              busy={mutation.isPending}
+              onCancel={() => setAdding(false)}
+              onSubmit={(d) => act({ action: "create_testimonial", ...d, category: d.category as ReviewCategory })}
+            />
           </CardContent>
         </Card>
+      )}
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Reviews per Day</CardTitle>
-            <TrendingUp className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{calculateReviewsPerDay()}</div>
-            <p className="text-xs text-muted-foreground">
-              Last 30 days average
-            </p>
-          </CardContent>
-        </Card>
+      <Tabs value={status} onValueChange={(v) => setStatus(v as Status)}>
+        <TabsList>
+          <TabsTrigger value="pending">Pending</TabsTrigger>
+          <TabsTrigger value="approved">Approved</TabsTrigger>
+          <TabsTrigger value="rejected">Rejected</TabsTrigger>
+          <TabsTrigger value="all">All</TabsTrigger>
+        </TabsList>
+      </Tabs>
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Reviews</CardTitle>
-            <MessageSquare className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{totalReviews}</div>
-            <p className="text-xs text-muted-foreground">
-              All time
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Rating Distribution */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Rating Distribution</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-2">
-            {[5, 4, 3, 2, 1].map(rating => {
-              const count = ratingDistribution[rating] || 0;
-              const percentage = totalReviews > 0 ? (count / totalReviews) * 100 : 0;
-              return (
-                <div key={rating} className="flex items-center gap-3">
-                  <span className="text-sm font-medium w-8">{rating}★</span>
-                  <div className="flex-1 h-3 bg-muted rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-primary transition-all"
-                      style={{ width: `${percentage}%` }}
-                    />
-                  </div>
-                  <span className="text-sm text-muted-foreground w-12 text-right">
-                    {count}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Filters and Search */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Manage Reviews</CardTitle>
-          <CardDescription>Moderate, feature, or delete reviews</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex flex-col sm:flex-row gap-4">
-            <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Search reviews by name or content..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9"
-              />
-            </div>
-            <Tabs value={filter} onValueChange={setFilter} className="w-full sm:w-auto">
-              <TabsList className="grid w-full grid-cols-4">
-                <TabsTrigger value="recent">Recent</TabsTrigger>
-                <TabsTrigger value="top">Top</TabsTrigger>
-                <TabsTrigger value="highest">Highest</TabsTrigger>
-                <TabsTrigger value="lowest">Lowest</TabsTrigger>
-              </TabsList>
-            </Tabs>
-          </div>
-
-          {loading ? (
-            <div className="flex justify-center py-12">
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            </div>
-          ) : filteredReviews.length === 0 ? (
-            <div className="text-center py-12">
-              <p className="text-muted-foreground">
-                {searchQuery ? 'No reviews match your search' : 'No reviews yet'}
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {filteredReviews.map((review) => (
-                <div key={review.id} className="relative">
-                  {review.is_featured && (
-                    <Badge className="absolute -top-2 -right-2 z-10" variant="default">
-                      Featured
-                    </Badge>
-                  )}
-                  <SiteReviewCard
-                    review={review}
-                    onMarkHelpful={markHelpful}
-                    onEdit={() => {}}
-                    onDelete={handleDelete}
-                    isAdmin={true}
+      {isLoading ? (
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      ) : isError ? (
+        <p className="text-sm text-destructive">Reviews couldn't be loaded.</p>
+      ) : (data?.data.length ?? 0) === 0 ? (
+        <p className="text-sm text-muted-foreground">No reviews here.</p>
+      ) : (
+        <div className="space-y-3">
+          {data!.data.map((r: AdminReview) => (
+            <Card key={r.id}>
+              <CardContent className="space-y-2 pt-5">
+                {editing === r.id ? (
+                  <ReviewEditor
+                    initial={{ displayName: r.display_name, rating: r.rating, category: r.category, title: r.title ?? "", body: r.body }}
+                    submitLabel="Save changes"
+                    busy={mutation.isPending}
+                    onCancel={() => setEditing(null)}
+                    onSubmit={(d) => act({ action: "edit", reviewId: r.id, ...d, category: d.category as ReviewCategory })}
                   />
-                  <div className="flex gap-2 mt-2">
-                    <Button
-                      size="sm"
-                      variant={review.is_featured ? "default" : "outline"}
-                      onClick={() => handleToggleFeatured(review.id, review.is_featured)}
-                    >
-                      {review.is_featured ? 'Unfeature' : 'Feature'}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="destructive"
-                      onClick={() => handleDelete(review.id)}
-                    >
-                      Delete
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                ) : (
+                  <>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold">{r.display_name}</span>
+                      <span className="flex items-center gap-0.5 text-sm">
+                        {r.rating} <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                      </span>
+                      <Badge variant="secondary">{CATEGORY_LABELS[r.category]}</Badge>
+                      <Badge variant={r.moderation_status === "approved" ? "default" : "outline"}>{r.moderation_status}</Badge>
+                      {r.verification_status === "verified" && <Badge variant="outline">Verified · {r.booking_reference}</Badge>}
+                      {r.source === "admin" && <Badge variant="outline">Added by team</Badge>}
+                      <span className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleString()}</span>
+                    </div>
+                    {r.title && <p className="font-medium">{r.title}</p>}
+                    <p className="whitespace-pre-line text-sm text-muted-foreground">{r.body}</p>
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      {r.moderation_status !== "approved" && (
+                        <Button size="sm" disabled={mutation.isPending} onClick={() => act({ action: "approve", reviewId: r.id })}>
+                          <Check className="mr-1 h-4 w-4" /> Approve
+                        </Button>
+                      )}
+                      {r.moderation_status !== "rejected" && (
+                        <Button size="sm" variant="outline" disabled={mutation.isPending} onClick={() => act({ action: "reject", reviewId: r.id })}>
+                          <X className="mr-1 h-4 w-4" /> Reject
+                        </Button>
+                      )}
+                      <Button size="sm" variant="outline" onClick={() => setEditing(r.id)}>
+                        <Pencil className="mr-1 h-4 w-4" /> Edit
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="text-destructive"
+                        disabled={mutation.isPending}
+                        onClick={() => confirm("Remove this review from the site?") && act({ action: "remove", reviewId: r.id })}
+                      >
+                        <Trash className="mr-1 h-4 w-4" /> Remove
+                      </Button>
+                    </div>
+                  </>
+                )}
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

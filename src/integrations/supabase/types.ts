@@ -980,7 +980,9 @@ export type Database = {
       site_reviews: {
         Row: {
           body: string
+          booking_reference: string | null
           booking_type: string | null
+          category: string
           country: string | null
           created_at: string
           demo: boolean
@@ -989,17 +991,24 @@ export type Database = {
           id: string
           is_deleted: boolean
           is_featured: boolean
+          moderated_at: string | null
+          moderated_by: string | null
+          moderation_status: string
           rating: number
           reviewer_name: string | null
+          source: string
           title: string | null
           travel_route: string | null
           updated_at: string
           user_id: string | null
+          verification_status: string
         }
         ComputedFields: never
         Insert: {
           body: string
+          booking_reference?: string | null
           booking_type?: string | null
+          category?: string
           country?: string | null
           created_at?: string
           demo?: boolean
@@ -1008,16 +1017,23 @@ export type Database = {
           id?: string
           is_deleted?: boolean
           is_featured?: boolean
+          moderated_at?: string | null
+          moderated_by?: string | null
+          moderation_status?: string
           rating: number
           reviewer_name?: string | null
+          source?: string
           title?: string | null
           travel_route?: string | null
           updated_at?: string
           user_id?: string | null
+          verification_status?: string
         }
         Update: {
           body?: string
+          booking_reference?: string | null
           booking_type?: string | null
+          category?: string
           country?: string | null
           created_at?: string
           demo?: boolean
@@ -1026,12 +1042,17 @@ export type Database = {
           id?: string
           is_deleted?: boolean
           is_featured?: boolean
+          moderated_at?: string | null
+          moderated_by?: string | null
+          moderation_status?: string
           rating?: number
           reviewer_name?: string | null
+          source?: string
           title?: string | null
           travel_route?: string | null
           updated_at?: string
           user_id?: string | null
+          verification_status?: string
         }
         Relationships: []
       }
