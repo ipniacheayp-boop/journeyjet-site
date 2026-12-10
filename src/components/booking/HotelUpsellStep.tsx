@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { useEffect, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -50,6 +51,7 @@ const PREFERENCES = [
 type Phase = "prompt" | "search" | "results" | "selected";
 
 const HotelUpsellStep = ({ destinationCode, arrivalDate, departureDate, onComplete, onSkip, disabled, initialData, onDraftChange }: HotelUpsellStepProps) => {
+  const { tText } = useLanguage();
   const [phase, setPhase] = useState<Phase>(initialData?.selectedHotel ? "selected" : initialData ? "search" : "prompt");
   const [checkInDate, setCheckInDate] = useState(initialData?.checkInDate || arrivalDate || "");
   const [checkOutDate, setCheckOutDate] = useState(initialData?.checkOutDate || departureDate || "");
@@ -72,7 +74,7 @@ const HotelUpsellStep = ({ destinationCode, arrivalDate, departureDate, onComple
 
   const handleSearch = async () => {
     if (!checkInDate || !checkOutDate || checkOutDate <= checkInDate) {
-      toast.error("Choose a check-out date after check-in.");
+      toast.error(tText("Choose a check-out date after check-in."));
       return;
     }
     setSearching(true);
@@ -89,10 +91,10 @@ const HotelUpsellStep = ({ destinationCode, arrivalDate, departureDate, onComple
       const results = extractHotelSearchRows(data);
       setHotels(results);
       if (results.length === 0) {
-        toast.info("No hotels found for these dates. Try different dates.");
+        toast.info(tText("No hotels found for these dates. Try different dates."));
       }
     } catch (err: any) {
-      toast.error("We couldn't load hotels right now. Try again or continue without a hotel.");
+      toast.error(tText("We couldn't load hotels right now. Try again or continue without a hotel."));
       setHotels([]);
     } finally {
       setSearching(false);
@@ -102,7 +104,7 @@ const HotelUpsellStep = ({ destinationCode, arrivalDate, departureDate, onComple
   const handleSelect = (hotel: any) => {
     const price = Number(hotel?.offers?.[0]?.price?.total);
     if (!Number.isFinite(price) || price <= 0) {
-      toast.error("This hotel has no available booking price. Please choose another hotel."); return;
+      toast.error(tText("This hotel has no available booking price. Please choose another hotel.")); return;
     }
     setSelectedHotel(hotel);
     setPhase("selected");
@@ -129,7 +131,7 @@ const HotelUpsellStep = ({ destinationCode, arrivalDate, departureDate, onComple
       <Card className="bg-card border-border overflow-hidden">
         <div className="bg-accent/10 border-b border-border px-6 py-3 flex items-center gap-2">
           <Hotel className="w-4 h-4 text-accent-foreground" />
-          <span className="font-semibold text-sm text-foreground">Hotel Suggestion</span>
+          <span className="font-semibold text-sm text-foreground">{tText("Hotel Suggestion")}</span>
         </div>
         <CardContent className="p-6 text-center space-y-5">
           <div className="mx-auto w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
@@ -137,19 +139,16 @@ const HotelUpsellStep = ({ destinationCode, arrivalDate, departureDate, onComple
           </div>
           <div>
             <h3 className="text-xl font-bold text-foreground mb-2">
-              Need a hotel at {destinationCode}?
+              {tText("Need a hotel at {destination}?", { destination: destinationCode })}
             </h3>
             <p className="text-muted-foreground text-sm max-w-md mx-auto">
-              Would you like to book a hotel for your stay at your destination? We'll find the best deals for you.
-            </p>
+              {tText("Would you like to book a hotel for your stay at your destination? We'll find the best deals for you.")}</p>
           </div>
           <div className="flex flex-col sm:flex-row justify-center gap-4">
             <Button disabled={disabled} onClick={() => setPhase("search")} size="lg" className="gap-2 min-w-[140px]">
-              <Star className="w-4 h-4" /> Yes, Find Hotels
-            </Button>
+              <Star className="w-4 h-4" /> {tText(" Yes, Find Hotels")}</Button>
             <Button disabled={disabled} variant="outline" onClick={onSkip} size="lg" className="min-w-[140px]">
-              No, Skip
-            </Button>
+              {tText("No, Skip")}</Button>
           </div>
         </CardContent>
       </Card>
@@ -163,74 +162,73 @@ const HotelUpsellStep = ({ destinationCode, arrivalDate, departureDate, onComple
         <div className="bg-accent/10 border-b border-border px-6 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Hotel className="w-4 h-4 text-accent-foreground" />
-            <span className="font-semibold text-sm text-foreground">Search Hotels</span>
+            <span className="font-semibold text-sm text-foreground">{tText("Search Hotels")}</span>
           </div>
           <Button variant="ghost" size="sm" onClick={() => setPhase("prompt")} className="text-xs text-muted-foreground gap-1">
-            <X className="w-3 h-3" /> Cancel
-          </Button>
+            <X className="w-3 h-3" /> {tText(" Cancel")}</Button>
         </div>
         <CardContent className="p-6 space-y-5">
           {/* Destination */}
           <div className="space-y-1.5">
-            <Label className="text-sm font-medium">Destination</Label>
+            <Label className="text-sm font-medium">{tText("Destination")}</Label>
             <div className="flex items-center gap-2 p-3 bg-muted/30 rounded-lg">
               <MapPin className="w-4 h-4 text-primary" />
               <span className="font-medium text-foreground">{destinationCode}</span>
-              <Badge variant="secondary" className="text-xs">Auto-filled</Badge>
+              <Badge variant="secondary" className="text-xs">{tText("Auto-filled")}</Badge>
             </div>
           </div>
 
           {/* Dates */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label htmlFor="checkin">Check-in Date</Label>
+              <Label htmlFor="checkin">{tText("Check-in Date")}</Label>
               <div className="relative">
                 <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input id="checkin" type="date" value={checkInDate} onChange={(e) => setCheckInDate(e.target.value)} className="pl-10" />
               </div>
-              <p className="text-xs text-muted-foreground">Auto-filled from arrival</p>
+              <p className="text-xs text-muted-foreground">{tText("Auto-filled from arrival")}</p>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="checkout">Check-out Date</Label>
+              <Label htmlFor="checkout">{tText("Check-out Date")}</Label>
               <div className="relative">
                 <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input id="checkout" type="date" value={checkOutDate} onChange={(e) => setCheckOutDate(e.target.value)} min={checkInDate} className="pl-10" />
               </div>
-              {departureDate && <p className="text-xs text-muted-foreground">Auto-filled from return flight</p>}
+              {departureDate && <p className="text-xs text-muted-foreground">{tText("Auto-filled from return flight")}</p>}
             </div>
           </div>
 
           {/* Guests & Rooms */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="space-y-1.5">
-              <Label>Adults</Label>
+              <Label>{tText("Adults")}</Label>
               <Select value={String(adults)} onValueChange={(v) => setAdults(Number(v))}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {[1, 2, 3, 4, 5, 6].map((n) => (
-                    <SelectItem key={n} value={String(n)}>{n} Adult{n > 1 ? "s" : ""}</SelectItem>
+                    <SelectItem key={n} value={String(n)}>{tText(n === 1 ? tText("{count} adult") : tText("{count} adults"), { count: n })}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label>Children</Label>
+              <Label>{tText("Children")}</Label>
               <Select value={String(children)} onValueChange={(v) => setChildren(Number(v))}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {[0, 1, 2, 3, 4].map((n) => (
-                    <SelectItem key={n} value={String(n)}>{n} Child{n !== 1 ? "ren" : ""}</SelectItem>
+                    <SelectItem key={n} value={String(n)}>{tText(n === 1 ? tText("{count} child") : tText("{count} children"), { count: n })}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label>Rooms</Label>
+              <Label>{tText("Rooms")}</Label>
               <Select value={String(rooms)} onValueChange={(v) => setRooms(Number(v))}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {[1, 2, 3, 4, 5].map((n) => (
-                    <SelectItem key={n} value={String(n)}>{n} Room{n > 1 ? "s" : ""}</SelectItem>
+                    <SelectItem key={n} value={String(n)}>{tText(n === 1 ? tText("{count} room") : tText("{count} rooms"), { count: n })}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -239,7 +237,7 @@ const HotelUpsellStep = ({ destinationCode, arrivalDate, departureDate, onComple
 
           {/* Preferences */}
           <div className="space-y-2">
-            <Label>Preferences <span className="text-muted-foreground font-normal">(Optional)</span></Label>
+            <Label>{tText("Preferences ")}<span className="text-muted-foreground font-normal">{tText("(Optional)")}</span></Label>
             <div className="flex flex-wrap gap-2">
               {PREFERENCES.map(({ id, label, icon: Icon }) => (
                 <button
@@ -253,18 +251,17 @@ const HotelUpsellStep = ({ destinationCode, arrivalDate, departureDate, onComple
                   }`}
                 >
                   <Icon className="w-3 h-3" />
-                  {label}
+                  {tText(label)}
                 </button>
               ))}
             </div>
           </div>
 
           <div className="flex justify-between pt-2">
-            <Button variant="outline" onClick={() => setPhase("prompt")}>Back</Button>
+            <Button variant="outline" onClick={() => setPhase("prompt")}>{tText("Back")}</Button>
             <Button onClick={handleSearch} size="lg" disabled={!checkOutDate || searching} className="gap-2">
               {searching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
-              Search Hotels
-            </Button>
+              {tText("Search Hotels")}</Button>
           </div>
         </CardContent>
       </Card>
@@ -284,8 +281,7 @@ const HotelUpsellStep = ({ destinationCode, arrivalDate, departureDate, onComple
             {!searching && <Badge variant="secondary" className="text-xs">{hotels.length} found</Badge>}
           </div>
           <Button variant="ghost" size="sm" onClick={() => setPhase("search")} className="text-xs text-muted-foreground gap-1">
-            <Search className="w-3 h-3" /> New Search
-          </Button>
+            <Search className="w-3 h-3" /> {tText(" New Search")}</Button>
         </div>
         <CardContent className="p-4 space-y-3 max-h-[500px] overflow-y-auto">
           {searching && (
@@ -306,8 +302,8 @@ const HotelUpsellStep = ({ destinationCode, arrivalDate, departureDate, onComple
           {!searching && hotels.length === 0 && (
             <div className="text-center py-8 space-y-3">
               <Hotel className="w-10 h-10 text-muted-foreground mx-auto" />
-              <p className="text-muted-foreground">No hotels found. Try different dates or destination.</p>
-              <Button variant="outline" onClick={() => setPhase("search")}>Modify Search</Button>
+              <p className="text-muted-foreground">{tText("No hotels found. Try different dates or destination.")}</p>
+              <Button variant="outline" onClick={() => setPhase("search")}>{tText("Modify Search")}</Button>
             </div>
           )}
 
@@ -350,9 +346,9 @@ const HotelUpsellStep = ({ destinationCode, arrivalDate, departureDate, onComple
                   </div>
                   <div className="text-right flex-shrink-0">
                     <p className="text-lg font-bold text-primary">{formatCurrency(price, currency)}</p>
-                    <p className="text-xs text-muted-foreground">total stay</p>
+                    <p className="text-xs text-muted-foreground">{tText("total stay")}</p>
                     <Button size="sm" className="mt-2 gap-1 text-xs">
-                      Select <ArrowRight className="w-3 h-3" />
+                      {tText("Select ")}<ArrowRight className="w-3 h-3" />
                     </Button>
                   </div>
                 </div>
@@ -362,11 +358,9 @@ const HotelUpsellStep = ({ destinationCode, arrivalDate, departureDate, onComple
 
           <div className="pt-3 border-t border-border flex justify-between">
             <Button variant="outline" onClick={() => setPhase("search")} className="gap-1">
-              <Search className="w-3.5 h-3.5" /> Modify Search
-            </Button>
+              <Search className="w-3.5 h-3.5" /> {tText(" Modify Search")}</Button>
             <Button variant="ghost" onClick={onSkip} className="text-muted-foreground">
-              Skip Hotel
-            </Button>
+              {tText("Skip Hotel")}</Button>
           </div>
         </CardContent>
       </Card>
@@ -385,7 +379,7 @@ const HotelUpsellStep = ({ destinationCode, arrivalDate, departureDate, onComple
       <Card className="bg-card border-border overflow-hidden">
         <div className="bg-accent/10 border-b border-border px-6 py-3 flex items-center gap-2">
           <Check className="w-4 h-4 text-green-500" />
-          <span className="font-semibold text-sm text-foreground">Hotel Selected</span>
+          <span className="font-semibold text-sm text-foreground">{tText("Hotel Selected")}</span>
         </div>
         <CardContent className="p-6 space-y-4">
           <div className="p-4 bg-muted/30 rounded-lg space-y-2">
@@ -404,8 +398,8 @@ const HotelUpsellStep = ({ destinationCode, arrivalDate, departureDate, onComple
             </div>
             <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
               <span className="flex items-center gap-1"><Calendar className="w-3 h-3" /> {checkInDate} → {checkOutDate}</span>
-              <span className="flex items-center gap-1"><Users className="w-3 h-3" /> {adults} Adult{adults > 1 ? "s" : ""}{children > 0 ? `, ${children} Child${children > 1 ? "ren" : ""}` : ""}</span>
-              <span>{rooms} Room{rooms > 1 ? "s" : ""}</span>
+              <span className="flex items-center gap-1"><Users className="w-3 h-3" /> {tText(adults === 1 ? tText("{count} adult") : tText("{count} adults"), { count: adults })}{children > 0 ? `, ${tText(children === 1 ? tText("{count} child") : tText("{count} children"), { count: children })}` : ""}</span>
+              <span>{tText(rooms === 1 ? tText("{count} room") : tText("{count} rooms"), { count: rooms })}</span>
             </div>
             {preferences.length > 0 && (
               <div className="flex flex-wrap gap-1.5 mt-1">
@@ -418,10 +412,9 @@ const HotelUpsellStep = ({ destinationCode, arrivalDate, departureDate, onComple
 
           <div className="flex flex-col sm:flex-row justify-between gap-3">
             <Button variant="outline" onClick={() => setPhase("results")} className="gap-1">
-              Change Hotel
-            </Button>
+              {tText("Change Hotel")}</Button>
             <Button disabled={disabled} onClick={handleConfirm} size="lg" className="gap-2">
-              Continue with Hotel <ArrowRight className="w-4 h-4" />
+              {tText("Continue with Hotel ")}<ArrowRight className="w-4 h-4" />
             </Button>
           </div>
         </CardContent>

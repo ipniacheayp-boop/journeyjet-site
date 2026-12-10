@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 "use client";
 
 import { motion } from "framer-motion";
@@ -61,6 +62,7 @@ const itemVariants = {
 };
 
 const TrustPartners = () => {
+  const { tText } = useLanguage();
   if (!FEATURE_SHOW_TRUST_BADGES) return null;
 
   return (
@@ -74,13 +76,10 @@ const TrustPartners = () => {
             id="trust-partners-heading"
             className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground mb-2"
           >
-            Accredited &amp; Secured By
-          </p>
-          <h2 className="text-lg md:text-xl font-bold text-foreground">Your Booking is Safe with Us</h2>
+            {tText("Accredited & Secured By")}</p>
+          <h2 className="text-lg md:text-xl font-bold text-foreground">{tText("Your Booking is Safe with Us")}</h2>
           <p className="mt-2 text-sm text-muted-foreground max-w-xl mx-auto">
-            Recognized by global aviation authorities, secured by enterprise-grade infrastructure, and backed by trusted
-            payment providers.
-          </p>
+            {tText("Recognized by global aviation authorities, secured by enterprise-grade infrastructure, and backed by trusted payment providers.")}</p>
         </div>
 
         <motion.div
@@ -90,26 +89,26 @@ const TrustPartners = () => {
           whileInView="visible"
           viewport={{ once: true }}
           role="list"
-          aria-label="Accreditation and security partners"
+          aria-label={tText("Accreditation and security partners")}
         >
           {partners.map((partner) => (
             <motion.div
               key={partner.name}
               variants={itemVariants}
               role="listitem"
-              aria-label={partner.alt}
-              title={partner.alt}
+              aria-label={tText(partner.alt)}
+              title={tText(partner.alt)}
               className="flex flex-col items-center gap-2 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl h-28 p-4 shadow-sm w-[130px]"
             >
               <img
                 src={partner.logo}
-                alt={partner.alt}
+                alt={tText(partner.alt)}
                 className="h-12 w-auto object-contain opacity-80"
                 loading="lazy"
                 decoding="async"
               />
               <span className="text-[10px] font-semibold text-muted-foreground text-center leading-tight">
-                {partner.label}
+                {tText(partner.label)}
               </span>
             </motion.div>
           ))}
@@ -124,7 +123,7 @@ const TrustPartners = () => {
         >
           <Lock className="w-3.5 h-3.5 text-emerald-500" />
           <span>
-            All transactions are protected with <strong className="text-foreground">256-bit SSL encryption</strong>
+            {tText("All transactions are protected with ")}<strong className="text-foreground">{tText("256-bit SSL encryption")}</strong>
           </span>
         </motion.div>
       </div>

@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
@@ -17,6 +18,7 @@ const passwordRules = [
 ];
 
 const ResetPassword = () => {
+  const { tText } = useLanguage();
   const navigate = useNavigate();
   const { updatePassword } = useAuth();
   const [password, setPassword] = useState("");
@@ -57,7 +59,7 @@ const ResetPassword = () => {
     setSubmitting(true);
     try {
       await updatePassword(password);
-      toast.success("Password updated. Please sign in.");
+      toast.success(tText("Password updated. Please sign in."));
       await supabase.auth.signOut();
       navigate("/auth/signin", { replace: true });
     } catch (error: any) {
@@ -76,30 +78,28 @@ const ResetPassword = () => {
         noIndex
       />
       <AuthLayout
-        title="Set a new password"
+        title={tText("Set a new password")}
         subtitle="Pick a strong password to keep your account secure."
         footer={
           <>
-            Back to{" "}
+            {tText("Back to")}{" "}
             <Link to="/auth/signin" className="font-semibold text-primary hover:underline">
-              sign in
-            </Link>
+              {tText("sign in")}</Link>
           </>
         }
       >
         {!hasRecoverySession ? (
           <div className="space-y-3 text-center">
             <p className="text-sm text-slate-700 dark:text-slate-300">
-              This page must be opened from the password reset link in your email. If your link expired, request a new one.
-            </p>
+              {tText("This page must be opened from the password reset link in your email. If your link expired, request a new one.")}</p>
             <Button asChild className="w-full">
-              <Link to="/auth/forgot-password">Send a new reset link</Link>
+              <Link to="/auth/forgot-password">{tText("Send a new reset link")}</Link>
             </Button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4" noValidate>
             <div className="space-y-1.5">
-              <Label htmlFor="reset-password">New password</Label>
+              <Label htmlFor="reset-password">{tText("New password")}</Label>
               <Input
                 id="reset-password"
                 type="password"
@@ -117,16 +117,16 @@ const ResetPassword = () => {
                       key={rule.label}
                       className={passed ? "text-emerald-600 dark:text-emerald-400" : undefined}
                     >
-                      {passed ? "✓" : "•"} {rule.label}
+                      {passed ? "✓" : "•"} {tText(rule.label)}
                     </li>
                   );
                 })}
               </ul>
-              {errors.password ? <p className="text-xs text-destructive">{errors.password}</p> : null}
+              {errors.password ? <p className="text-xs text-destructive">{tText(errors.password)}</p> : null}
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="reset-confirm">Confirm new password</Label>
+              <Label htmlFor="reset-confirm">{tText("Confirm new password")}</Label>
               <Input
                 id="reset-confirm"
                 type="password"
@@ -137,14 +137,13 @@ const ResetPassword = () => {
                 aria-invalid={!!errors.confirmPassword}
               />
               {errors.confirmPassword ? (
-                <p className="text-xs text-destructive">{errors.confirmPassword}</p>
+                <p className="text-xs text-destructive">{tText(errors.confirmPassword)}</p>
               ) : null}
             </div>
 
             <Button type="submit" className="w-full" disabled={submitting}>
               {submitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              Update password
-            </Button>
+              {tText("Update password")}</Button>
           </form>
         )}
       </AuthLayout>

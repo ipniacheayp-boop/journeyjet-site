@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -9,6 +10,7 @@ interface GoogleButtonProps {
 }
 
 const GoogleButton = ({ onClick, loading = false, disabled = false, label = "Continue with Google" }: GoogleButtonProps) => {
+  const { tText } = useLanguage();
   return (
     <Button
       type="button"
@@ -39,7 +41,7 @@ const GoogleButton = ({ onClick, loading = false, disabled = false, label = "Con
           />
         </svg>
       )}
-      {label}
+      {tText(label)}
     </Button>
   );
 };

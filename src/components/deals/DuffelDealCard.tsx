@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { memo, useState } from "react";
 import { ArrowRight, Calendar, Plane, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -39,11 +40,12 @@ const formatDuration = (minutes: number | null) => {
 };
 
 const DuffelDealCard = ({ deal, index = 0, onSelect }: DuffelDealCardProps) => {
+  const { tText, formatDate: localDate, locale } = useLanguage();
   const [logoFailed, setLogoFailed] = useState(false);
 
   const image = getDestinationImage(deal.destination);
-  const depart = formatDate(deal.departureDate);
-  const back = formatDate(deal.returnDate);
+  const depart = deal.departureDate ? localDate(deal.departureDate, { month: "short", day: "numeric" }) : null;
+  const back = deal.returnDate ? localDate(deal.returnDate, { month: "short", day: "numeric" }) : null;
   const duration = formatDuration(deal.durationMinutes);
   // Savings are shown only when the backend derived them from other real
   // Duffel offers on the same route.
@@ -72,13 +74,11 @@ const DuffelDealCard = ({ deal, index = 0, onSelect }: DuffelDealCardProps) => {
 
           {deal.isCheapestOnRoute && (
             <Badge className="absolute left-3 top-3 border-0 bg-primary text-primary-foreground font-semibold shadow-lg">
-              Best Price
-            </Badge>
+              {tText("Best Price")}</Badge>
           )}
           {deal.stops === 0 && (
             <Badge variant="secondary" className="absolute right-3 top-3 bg-background/90 font-semibold">
-              Nonstop
-            </Badge>
+              {tText("Nonstop")}</Badge>
           )}
 
           <div className="absolute bottom-3 left-3 flex items-center gap-2">
@@ -110,14 +110,14 @@ const DuffelDealCard = ({ deal, index = 0, onSelect }: DuffelDealCardProps) => {
               variant="outline"
               className="absolute bottom-3 right-3 border-white/30 bg-black/50 text-white capitalize"
             >
-              {deal.cabinClass.replace(/_/g, " ")}
+              {tText(deal.cabinClass.replace(/_/g, " "))}
             </Badge>
           )}
         </div>
 
         <div className="flex flex-1 flex-col gap-3 p-5">
           <h3 className="line-clamp-1 text-lg font-bold">
-            {deal.originCity} to {deal.destCity}
+            {deal.originCity} {tText(" to ")}{deal.destCity}
           </h3>
 
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -125,7 +125,7 @@ const DuffelDealCard = ({ deal, index = 0, onSelect }: DuffelDealCardProps) => {
             <ArrowRight className="h-4 w-4 flex-shrink-0 text-primary" />
             <span className="font-medium">{deal.destination}</span>
             <span className="ml-auto text-xs">
-              {deal.stops === 0 ? "Nonstop" : `${deal.stops} stop${deal.stops > 1 ? "s" : ""}`}
+              {deal.stops === 0 ? tText("Nonstop") : tText(deal.stops === 1 ? "{count} stop" : "{count} stops", { count: deal.stops })}
             </span>
           </div>
 
@@ -145,7 +145,7 @@ const DuffelDealCard = ({ deal, index = 0, onSelect }: DuffelDealCardProps) => {
           </div>
 
           {deal.flightNumber && (
-            <p className="text-xs text-muted-foreground">Flight {deal.flightNumber}</p>
+            <p className="text-xs text-muted-foreground">{tText("Flight ")}{deal.flightNumber}</p>
           )}
 
           <div className="mt-auto space-y-3 pt-2">
@@ -160,21 +160,20 @@ const DuffelDealCard = ({ deal, index = 0, onSelect }: DuffelDealCardProps) => {
                   <span className="text-3xl font-black text-primary">
                     {formatMoney(deal.price, deal.currency)}
                   </span>
-                  <span className="text-sm text-muted-foreground">/person</span>
+                  <span className="text-sm text-muted-foreground">{tText("/person")}</span>
                 </div>
               </div>
               {hasSavings ? (
                 <p className="text-xs font-semibold text-green-600 dark:text-green-400">
-                  Save {formatMoney(deal.savings!, deal.currency)}
+                  {tText("Save ")}{formatMoney(deal.savings!, deal.currency)}
                 </p>
               ) : (
-                <p className="text-xs font-semibold text-muted-foreground">Lowest available fare</p>
+                <p className="text-xs font-semibold text-muted-foreground">{tText("Lowest available fare")}</p>
               )}
             </div>
 
             <Button className="w-full font-semibold" onClick={() => onSelect(deal)}>
-              View Deal
-              <ArrowRight className="ml-2 h-4 w-4" />
+              {tText("View Deal")}<ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { motion } from "framer-motion";
 
 // Comparison / metasearch partners — shown in a separate "also compare on" row
@@ -48,6 +49,7 @@ const logoItem = (name: string) =>
   `<span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${name}</span>`;
 
 const PartnerLogos = () => {
+  const { tText } = useLanguage();
   return (
     <section
       className="py-10 bg-slate-50/80 dark:bg-slate-950/40 border-y border-slate-200/70 dark:border-slate-800/70"
@@ -62,8 +64,7 @@ const PartnerLogos = () => {
           transition={{ duration: 0.5, delay: 0.1 }}
         >
           <p className="text-center text-[11px] font-semibold text-muted-foreground/70 uppercase tracking-widest mb-5">
-            Also featured and compared on
-          </p>
+            {tText("Also featured and compared on")}</p>
           <div className="flex flex-wrap justify-center items-center gap-x-6 gap-y-4 md:gap-x-10 opacity-80">
             {comparisonPartners.map((partner) => (
               <div key={partner.name} className="flex items-center justify-center">

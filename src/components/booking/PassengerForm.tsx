@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -46,6 +47,7 @@ const emptyPassenger: Passenger = {
 };
 
 const PassengerForm = ({ passengers, contact, onPassengersChange, onContactChange, disabled }: PassengerFormProps) => {
+  const { tText } = useLanguage();
   const updatePassenger = (index: number, field: keyof Passenger, value: string) => {
     const updated = [...passengers];
     updated[index] = { ...updated[index], [field]: value };
@@ -69,7 +71,7 @@ const PassengerForm = ({ passengers, contact, onPassengersChange, onContactChang
             <div className="flex items-center justify-between">
               <CardTitle className="text-lg flex items-center gap-2">
                 <User className="w-4 h-4" />
-                Passenger {index + 1}
+                {tText("Passenger ")}{index + 1}
               </CardTitle>
               {index > 0 && (
                 <Button variant="ghost" size="sm" onClick={() => removePassenger(index)} disabled={disabled}>
@@ -82,30 +84,30 @@ const PassengerForm = ({ passengers, contact, onPassengersChange, onContactChang
             {/* Personal Info */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>First Name <span className="text-destructive">*</span></Label>
+                <Label>{tText("First Name ")}<span className="text-destructive">*</span></Label>
                 <Input
                   required
                   disabled={disabled}
                   value={passenger.firstName}
                   onChange={(e) => updatePassenger(index, "firstName", e.target.value)}
-                  placeholder="As on passport"
+                  placeholder={tText("As on passport")}
                 />
               </div>
               <div className="space-y-2">
-                <Label>Last Name <span className="text-destructive">*</span></Label>
+                <Label>{tText("Last Name ")}<span className="text-destructive">*</span></Label>
                 <Input
                   required
                   disabled={disabled}
                   value={passenger.lastName}
                   onChange={(e) => updatePassenger(index, "lastName", e.target.value)}
-                  placeholder="As on passport"
+                  placeholder={tText("As on passport")}
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="space-y-2">
-                <Label>Date of Birth <span className="text-destructive">*</span></Label>
+                <Label>{tText("Date of Birth ")}<span className="text-destructive">*</span></Label>
                 <Input
                   type="date"
                   required
@@ -115,22 +117,22 @@ const PassengerForm = ({ passengers, contact, onPassengersChange, onContactChang
                 />
               </div>
               <div className="space-y-2">
-                <Label>Gender <span className="text-destructive">*</span></Label>
+                <Label>{tText("Gender ")}<span className="text-destructive">*</span></Label>
                 <Select
                   value={passenger.gender}
                   onValueChange={(val) => updatePassenger(index, "gender", val)}
                   disabled={disabled}
                 >
-                  <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
+                  <SelectTrigger><SelectValue placeholder={tText("Select")} /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="male">Male</SelectItem>
-                    <SelectItem value="female">Female</SelectItem>
+                    <SelectItem value="male">{tText("Male")}</SelectItem>
+                    <SelectItem value="female">{tText("Female")}</SelectItem>
                     <SelectItem value="other">Other</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Nationality <span className="text-destructive">*</span></Label>
+                <Label>{tText("Nationality ")}<span className="text-destructive">*</span></Label>
                 <Input
                   required
                   disabled={disabled}
@@ -143,10 +145,10 @@ const PassengerForm = ({ passengers, contact, onPassengersChange, onContactChang
 
             {/* Passport */}
             <div className="pt-2 border-t border-border">
-              <p className="text-sm font-medium mb-3 text-muted-foreground">Passport Details</p>
+              <p className="text-sm font-medium mb-3 text-muted-foreground">{tText("Passport Details")}</p>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="space-y-2">
-                  <Label>Passport Number <span className="text-destructive">*</span></Label>
+                  <Label>{tText("Passport Number ")}<span className="text-destructive">*</span></Label>
                   <Input
                     required
                     disabled={disabled}
@@ -156,7 +158,7 @@ const PassengerForm = ({ passengers, contact, onPassengersChange, onContactChang
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Passport Expiry <span className="text-destructive">*</span></Label>
+                  <Label>{tText("Passport Expiry ")}<span className="text-destructive">*</span></Label>
                   <Input
                     type="date"
                     required
@@ -166,7 +168,7 @@ const PassengerForm = ({ passengers, contact, onPassengersChange, onContactChang
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Issuing Country <span className="text-destructive">*</span></Label>
+                  <Label>{tText("Issuing Country ")}<span className="text-destructive">*</span></Label>
                   <Input
                     required
                     disabled={disabled}
@@ -180,37 +182,37 @@ const PassengerForm = ({ passengers, contact, onPassengersChange, onContactChang
 
             {/* Preferences */}
             <div className="pt-2 border-t border-border">
-              <p className="text-sm font-medium mb-3 text-muted-foreground">Preferences (Optional)</p>
+              <p className="text-sm font-medium mb-3 text-muted-foreground">{tText("Preferences (Optional)")}</p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Seat Preference</Label>
+                  <Label>{tText("Seat Preference")}</Label>
                   <Select
                     value={passenger.seatPreference}
                     onValueChange={(val) => updatePassenger(index, "seatPreference", val)}
                     disabled={disabled}
                   >
-                    <SelectTrigger><SelectValue placeholder="No preference" /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder={tText("No preference")} /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="window">Window</SelectItem>
-                      <SelectItem value="aisle">Aisle</SelectItem>
-                      <SelectItem value="middle">Middle</SelectItem>
+                      <SelectItem value="window">{tText("Window")}</SelectItem>
+                      <SelectItem value="aisle">{tText("Aisle")}</SelectItem>
+                      <SelectItem value="middle">{tText("Middle")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Meal Preference</Label>
+                  <Label>{tText("Meal Preference")}</Label>
                   <Select
                     value={passenger.mealPreference}
                     onValueChange={(val) => updatePassenger(index, "mealPreference", val)}
                     disabled={disabled}
                   >
-                    <SelectTrigger><SelectValue placeholder="Standard" /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder={tText("Standard")} /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="standard">Standard</SelectItem>
-                      <SelectItem value="vegetarian">Vegetarian</SelectItem>
-                      <SelectItem value="vegan">Vegan</SelectItem>
-                      <SelectItem value="halal">Halal</SelectItem>
-                      <SelectItem value="kosher">Kosher</SelectItem>
+                      <SelectItem value="standard">{tText("Standard")}</SelectItem>
+                      <SelectItem value="vegetarian">{tText("Vegetarian")}</SelectItem>
+                      <SelectItem value="vegan">{tText("Vegan")}</SelectItem>
+                      <SelectItem value="halal">{tText("Halal")}</SelectItem>
+                      <SelectItem value="kosher">{tText("Kosher")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -222,8 +224,7 @@ const PassengerForm = ({ passengers, contact, onPassengersChange, onContactChang
 
       <Button type="button" variant="outline" onClick={addPassenger} disabled={disabled} className="w-full">
         <UserPlus className="w-4 h-4 mr-2" />
-        Add Another Passenger
-      </Button>
+        {tText("Add Another Passenger")}</Button>
 
       {/* Contact Details */}
       <Card className="bg-card border-border">

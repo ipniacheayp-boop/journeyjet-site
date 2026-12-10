@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { useState, useEffect, useRef } from "react";
 import { X, MessageCircle, Loader2, Send, Plane, Clock, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -57,6 +58,7 @@ function formatDate(isoStr: string) {
 }
 
 function FlightCard({ flight }: { flight: FlightResult }) {
+  const { tText } = useLanguage();
   const stopsLabel = flight.stops === 0 ? "Direct" : `${flight.stops} stop${flight.stops > 1 ? "s" : ""}`;
 
   return (
@@ -94,14 +96,14 @@ function FlightCard({ flight }: { flight: FlightResult }) {
           href={`/search-results?from=${flight.departureAirport}&to=${flight.arrivalAirport}`}
           className="text-xs text-primary font-semibold hover:underline"
         >
-          Book Now →
-        </a>
+          {tText("Book Now →")}</a>
       </div>
     </div>
   );
 }
 
 const FlyBot = () => {
+  const { tText, language } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -152,7 +154,7 @@ const FlyBot = () => {
           Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
         },
         body: JSON.stringify({
-          messages: allMessages.map((m) => ({ role: m.role, content: m.content })),
+          messages: [{ role: "user", content: language === "es" ? "Responde en español. Conserva los códigos de aeropuerto, nombres de aerolíneas y hoteles y los datos de los vuelos." : "Reply in English. Preserve airport codes, airline and hotel names, and flight data." }, ...allMessages.map((m) => ({ role: m.role, content: m.role === "bot" ? tText(m.content) : m.content }))],
         }),
       });
 
@@ -270,7 +272,7 @@ const FlyBot = () => {
         >
           <img
             src={flyBotLogo}
-            alt="FlyBot travel assistant"
+            alt={tText("FlyBot travel assistant")}
             title="FlyBot — Tripile travel assistant for flights and bookings"
             className="h-full w-full object-contain" loading="lazy" decoding="async"
           />
@@ -287,8 +289,7 @@ const FlyBot = () => {
                 <div>
                   <CardTitle className="text-base">FlyBot</CardTitle>
                   <p className="text-xs text-primary-foreground/80 flex items-center gap-1">
-                    <span className="h-2 w-2 rounded-full bg-green-400 inline-block" /> Online
-                  </p>
+                    <span className="h-2 w-2 rounded-full bg-green-400 inline-block" /> {tText(" Online")}</p>
                 </div>
               </div>
               <Button
@@ -312,7 +313,7 @@ const FlyBot = () => {
                       msg.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"
                     }`}
                   >
-                    <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.content}</p>
+                    <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.role === "user" ? msg.content : tText(msg.content)}</p>
                   </div>
                 </div>
                 {/* Flight results cards */}
@@ -334,7 +335,7 @@ const FlyBot = () => {
               <div className="flex justify-start">
                 <div className="bg-muted text-foreground rounded-2xl px-4 py-3 flex items-center gap-2">
                   <Loader2 className="h-4 w-4 animate-spin text-primary" />
-                  <span className="text-sm text-muted-foreground">Searching...</span>
+                  <span className="text-sm text-muted-foreground">{tText("Searching...")}</span>
                 </div>
               </div>
             )}
@@ -345,10 +346,10 @@ const FlyBot = () => {
                 {QUICK_SUGGESTIONS.map((s) => (
                   <button
                     key={s.label}
-                    onClick={() => handleSendMessage(s.message)}
+                    onClick={() => handleSendMessage(tText(s.message))}
                     className="text-xs px-3 py-1.5 rounded-full border bg-background hover:bg-accent transition-colors text-foreground"
                   >
-                    {s.label}
+                    {tText(s.label)}
                   </button>
                 ))}
               </div>
@@ -364,7 +365,8 @@ const FlyBot = () => {
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 onKeyDown={handleKeyPress}
-                placeholder="Ask about flights, hotels, travel tips..."
+                aria-label={tText("Ask about flights, hotels, travel tips...")}
+                placeholder={tText("Ask about flights, hotels, travel tips...")}
                 className="min-h-[44px] max-h-[100px] resize-none text-sm"
                 rows={1}
               />
@@ -377,7 +379,7 @@ const FlyBot = () => {
                 {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
               </Button>
             </div>
-            <p className="text-[10px] text-muted-foreground text-center mt-1.5">Powered by Triplie.com</p>
+            <p className="text-[10px] text-muted-foreground text-center mt-1.5">{tText("Powered by Triplie.com")}</p>
           </div>
         </Card>
       )}

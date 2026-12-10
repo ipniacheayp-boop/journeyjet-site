@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Loader2 } from "lucide-react";
@@ -38,6 +39,7 @@ const friendlyError = (message?: string) => {
 };
 
 const SignUp = () => {
+  const { tText } = useLanguage();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { user, loading: authLoading, signUp, signInWithGoogle } = useAuth();
@@ -98,13 +100,13 @@ const SignUp = () => {
       });
       if (requiresEmailConfirmation) {
         setConfirmationSent(true);
-        toast.success("Check your email to confirm your account before signing in.");
+        toast.success(tText("Check your email to confirm your account before signing in."));
       } else {
-        toast.success("Account created! Verify your email to continue.");
+        toast.success(tText("Account created! Verify your email to continue."));
         navigate(`/auth/verify-email?next=${encodeURIComponent(next)}`, { replace: true });
       }
     } catch (error: any) {
-      toast.error(friendlyError(error?.message));
+      toast.error(tText(friendlyError(error?.message)));
     } finally {
       requestPending.current = false;
       setSubmitting(false);
@@ -117,7 +119,7 @@ const SignUp = () => {
     try {
       await signInWithGoogle(`/auth/callback?next=${encodeURIComponent(next)}`);
     } catch (error: any) {
-      toast.error(friendlyError(error?.message));
+      toast.error(tText(friendlyError(error?.message)));
       setGoogleLoading(false);
     }
   };
@@ -131,24 +133,23 @@ const SignUp = () => {
         noIndex
       />
       <AuthLayout
-        title="Create your account"
+        title={tText("Create your account")}
         subtitle="Join Tripile to unlock member fares and personalized travel deals."
         footer={
           <>
-            Already have an account?{" "}
+            {tText("Already have an account?")}{" "}
             <Link
               to={`/auth/signin${next !== "/account" ? `?next=${encodeURIComponent(next)}` : ""}`}
               className="font-semibold text-primary hover:underline"
             >
-              Sign in
-            </Link>
+              {tText("Sign in")}</Link>
           </>
         }
       >
         {confirmationSent ? (
           <div className="space-y-4 text-center">
-            <p className="text-sm text-muted-foreground">Check your inbox for your confirmation link. Confirm your email before signing in. If you already have an account, sign in or reset your password.</p>
-            <Button asChild className="w-full"><Link to={`/auth/signin?next=${encodeURIComponent(next)}`}>Back to sign in</Link></Button>
+            <p className="text-sm text-muted-foreground">{tText("Check your inbox for your confirmation link. Confirm your email before signing in. If you already have an account, sign in or reset your password.")}</p>
+            <Button asChild className="w-full"><Link to={`/auth/signin?next=${encodeURIComponent(next)}`}>{tText("Back to sign in")}</Link></Button>
           </div>
         ) : <div className="space-y-5">
           <GoogleButton onClick={handleGoogle} loading={googleLoading} disabled={submitting} label="Sign up with Google" />
@@ -156,13 +157,12 @@ const SignUp = () => {
           <div className="relative">
             <Separator />
             <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-white px-2 text-xs uppercase tracking-widest text-slate-500 dark:bg-slate-900 dark:text-slate-400">
-              or sign up with email
-            </span>
+              {tText("or sign up with email")}</span>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4" noValidate>
             <div className="space-y-1.5">
-              <Label htmlFor="signup-name">Full name</Label>
+              <Label htmlFor="signup-name">{tText("Full name")}</Label>
               <Input
                 id="signup-name"
                 autoComplete="name"
@@ -173,12 +173,12 @@ const SignUp = () => {
                 aria-invalid={!!errors.fullName}
               />
               {errors.fullName ? (
-                <p className="text-xs text-destructive">{errors.fullName}</p>
+                <p className="text-xs text-destructive">{tText(errors.fullName)}</p>
               ) : null}
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="signup-email">Email</Label>
+              <Label htmlFor="signup-email">{tText("Email")}</Label>
               <Input
                 id="signup-email"
                 type="email"
@@ -190,12 +190,12 @@ const SignUp = () => {
                 aria-invalid={!!errors.email}
               />
               {errors.email ? (
-                <p className="text-xs text-destructive">{errors.email}</p>
+                <p className="text-xs text-destructive">{tText(errors.email)}</p>
               ) : null}
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="signup-phone">Mobile number</Label>
+              <Label htmlFor="signup-phone">{tText("Mobile number")}</Label>
               <div className="flex gap-2">
                 <Select
                   value={phoneIso}
@@ -205,7 +205,7 @@ const SignUp = () => {
                   }}
                   disabled={submitting}
                 >
-                  <SelectTrigger className="w-[140px] bg-background" aria-label="Country code">
+                  <SelectTrigger className="w-[140px] bg-background" aria-label={tText("Country code")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="max-h-72">
@@ -228,18 +228,18 @@ const SignUp = () => {
                 />
               </div>
               {errors.phone ? (
-                <p className="text-xs text-destructive">{errors.phone}</p>
+                <p className="text-xs text-destructive">{tText(errors.phone)}</p>
               ) : null}
             </div>
 
 
             <div className="space-y-1.5">
-              <Label htmlFor="signup-password">Password</Label>
+              <Label htmlFor="signup-password">{tText("Password")}</Label>
               <PasswordInput
                 id="signup-password"
                 type="password"
                 autoComplete="new-password"
-                placeholder="Create a strong password"
+                placeholder={tText("Create a strong password")}
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 disabled={submitting}
@@ -253,30 +253,30 @@ const SignUp = () => {
                       key={rule.label}
                       className={passed ? "text-emerald-600 dark:text-emerald-400" : undefined}
                     >
-                      {passed ? "✓" : "•"} {rule.label}
+                      {passed ? "✓" : "•"} {tText(rule.label)}
                     </li>
                   );
                 })}
               </ul>
               {errors.password ? (
-                <p className="text-xs text-destructive">{errors.password}</p>
+                <p className="text-xs text-destructive">{tText(errors.password)}</p>
               ) : null}
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="signup-confirm">Confirm password</Label>
+              <Label htmlFor="signup-confirm">{tText("Confirm password")}</Label>
               <PasswordInput
                 id="signup-confirm"
                 type="password"
                 autoComplete="new-password"
-                placeholder="Re-enter your password"
+                placeholder={tText("Re-enter your password")}
                 value={confirmPassword}
                 onChange={(event) => setConfirmPassword(event.target.value)}
                 disabled={submitting}
                 aria-invalid={!!errors.confirmPassword}
               />
               {errors.confirmPassword ? (
-                <p className="text-xs text-destructive">{errors.confirmPassword}</p>
+                <p className="text-xs text-destructive">{tText(errors.confirmPassword)}</p>
               ) : null}
             </div>
 
@@ -292,20 +292,17 @@ const SignUp = () => {
                 htmlFor="signup-marketing-sms"
                 className="text-xs font-normal leading-relaxed text-slate-600 dark:text-slate-300"
               >
-                I agree to receive marketing text messages from Tripile about travel deals and offers.
-                Msg &amp; data rates may apply. Msg frequency varies. Reply STOP to unsubscribe, HELP for help.
-              </Label>
+                {tText("I agree to receive marketing text messages from Tripile about travel deals and offers. Msg & data rates may apply. Msg frequency varies. Reply STOP to unsubscribe, HELP for help.")}</Label>
             </div>
 
             <Button type="submit" className="w-full" disabled={submitting || googleLoading || authLoading}>
               {submitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              Create account
-            </Button>
+              {tText("Create account")}</Button>
 
             <p className="text-center text-xs text-slate-500 dark:text-slate-400">
-              By creating an account you agree to our {" "}
-              <Link to="/terms" className="underline hover:text-primary">Terms</Link> and {" "}
-              <Link to="/privacy" className="underline hover:text-primary">Privacy Policy</Link>.
+              {tText("By creating an account you agree to our ")}{" "}
+              <Link to="/terms" className="underline hover:text-primary">{tText("Terms")}</Link> {tText(" and ")}{" "}
+              <Link to="/privacy" className="underline hover:text-primary">{tText("Privacy Policy")}</Link>.
             </p>
           </form>
         </div>}

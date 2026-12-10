@@ -1,7 +1,9 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { motion } from "framer-motion";
 import { Smartphone } from "lucide-react";
 
 const AppDownload = () => {
+  const { tText } = useLanguage();
   return (
     <section
       className="py-16 md:py-20 bg-gradient-to-br from-primary/5 via-background to-primary/10"
@@ -28,13 +30,11 @@ const AppDownload = () => {
 
           {/* Title */}
           <h2 id="app-download-title" className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-            Get the Tripile app
-          </h2>
+            {tText("Get the Tripile app")}</h2>
 
           {/* Subtitle */}
           <p className="text-muted-foreground mb-8">
-            Download our app for exclusive deals, instant notifications, and seamless booking on the go.
-          </p>
+            {tText("Download our app for exclusive deals, instant notifications, and seamless booking on the go.")}</p>
 
           {/* App Store Badges */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -43,7 +43,7 @@ const AppDownload = () => {
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: 0.97 }}
               className="inline-flex items-center gap-3 bg-[#1f1f1f] text-white px-6 py-3 rounded-xl shadow-md hover:shadow-lg transition-all duration-300 border border-gray-700"
-              aria-label="Download on Google Play Store"
+              aria-label={tText("Download on Google Play Store")}
             >
               {/* Google Play Icon */}
               <svg viewBox="0 0 24 24" className="w-7 h-7">
@@ -62,7 +62,7 @@ const AppDownload = () => {
               </svg>
 
               <div className="text-left leading-tight">
-                <div className="text-[10px] uppercase tracking-wide opacity-80">Get it on</div>
+                <div className="text-[10px] uppercase tracking-wide opacity-80">{tText("Get it on")}</div>
                 <div className="text-lg font-semibold">Google Play</div>
               </div>
             </motion.button>
@@ -72,7 +72,7 @@ const AppDownload = () => {
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: 0.97 }}
               className="inline-flex items-center gap-3 bg-black text-white px-6 py-3 rounded-xl shadow-md hover:shadow-lg transition-all duration-300 border border-gray-800"
-              aria-label="Download on Apple App Store"
+              aria-label={tText("Download on Apple App Store")}
             >
               {/* Apple Icon */}
               <svg viewBox="0 0 24 24" className="w-7 h-7" fill="white">
@@ -80,7 +80,7 @@ const AppDownload = () => {
               </svg>
 
               <div className="text-left leading-tight">
-                <div className="text-[10px] uppercase tracking-wide opacity-80">Download on the</div>
+                <div className="text-[10px] uppercase tracking-wide opacity-80">{tText("Download on the")}</div>
                 <div className="text-lg font-semibold">App Store</div>
               </div>
             </motion.button>

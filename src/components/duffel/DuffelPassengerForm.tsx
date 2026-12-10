@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { useState } from "react";
 import {
   PHONE_COUNTRIES,
@@ -140,6 +141,7 @@ const DuffelPassengerForm = ({
   onAcceptedTermsChange,
   disabled,
 }: Props) => {
+  const { tText } = useLanguage();
   const parsedPhone = splitPhoneNumber(contact.phone);
   const [phoneIso, setPhoneIso] = useState(parsedPhone.country?.iso ?? DEFAULT_PHONE_COUNTRY.iso);
   const phoneCountry = parsedPhone.country ?? findPhoneCountryByIso(phoneIso) ?? DEFAULT_PHONE_COUNTRY;
@@ -165,33 +167,33 @@ const DuffelPassengerForm = ({
               </CardTitle>
               <p className="text-sm text-muted-foreground">
                 {isDomestic
-                  ? "Enter the traveller's name exactly as it should appear on the airline ticket — airlines charge for corrections."
-                  : "Enter names exactly as they appear on the passport — airlines charge for corrections."}
+                  ? tText("Enter the traveller's name exactly as it should appear on the airline ticket — airlines charge for corrections.")
+                  : tText("Enter names exactly as they appear on the passport — airlines charge for corrections.")}
               </p>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor={`title-${index}`}>Title <span className="text-destructive">*</span></Label>
+                  <Label htmlFor={`title-${index}`}>{tText("Title ")}<span className="text-destructive">*</span></Label>
                   <Select
                     value={passenger.title}
                     onValueChange={(v) => update(index, "title", v)}
                     disabled={disabled}
                   >
                     <SelectTrigger id={`title-${index}`} className="bg-background">
-                      <SelectValue placeholder="Select" />
+                      <SelectValue placeholder={tText("Select")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="mr">Mr</SelectItem>
-                      <SelectItem value="ms">Ms</SelectItem>
-                      <SelectItem value="mrs">Mrs</SelectItem>
-                      <SelectItem value="miss">Miss</SelectItem>
-                      <SelectItem value="dr">Dr</SelectItem>
+                      <SelectItem value="mr">{tText("Mr")}</SelectItem>
+                      <SelectItem value="ms">{tText("Ms")}</SelectItem>
+                      <SelectItem value="mrs">{tText("Mrs")}</SelectItem>
+                      <SelectItem value="miss">{tText("Miss")}</SelectItem>
+                      <SelectItem value="dr">{tText("Dr")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2 md:col-span-2">
-                  <Label htmlFor={`given-${index}`}>First / given name <span className="text-destructive">*</span></Label>
+                  <Label htmlFor={`given-${index}`}>{tText("First / given name ")}<span className="text-destructive">*</span></Label>
                   <Input
                     id={`given-${index}`}
                     className="bg-background"
@@ -199,12 +201,12 @@ const DuffelPassengerForm = ({
                     value={passenger.givenName}
                     disabled={disabled}
                     onChange={(e) => update(index, "givenName", e.target.value)}
-                    placeholder={isDomestic ? "First name" : "As on passport"}
+                    placeholder={isDomestic ? tText("First name") : tText("As on passport")}
                     maxLength={50}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor={`family-${index}`}>Last / family name <span className="text-destructive">*</span></Label>
+                  <Label htmlFor={`family-${index}`}>{tText("Last / family name ")}<span className="text-destructive">*</span></Label>
                   <Input
                     id={`family-${index}`}
                     className="bg-background"
@@ -212,7 +214,7 @@ const DuffelPassengerForm = ({
                     value={passenger.familyName}
                     disabled={disabled}
                     onChange={(e) => update(index, "familyName", e.target.value)}
-                    placeholder={isDomestic ? "Last name" : "As on passport"}
+                    placeholder={isDomestic ? tText("Last name") : tText("As on passport")}
                     maxLength={50}
                   />
                 </div>
@@ -220,7 +222,7 @@ const DuffelPassengerForm = ({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor={`dob-${index}`}>Date of birth <span className="text-destructive">*</span></Label>
+                  <Label htmlFor={`dob-${index}`}>{tText("Date of birth ")}<span className="text-destructive">*</span></Label>
                   <Input
                     id={`dob-${index}`}
                     type="date"
@@ -233,15 +235,15 @@ const DuffelPassengerForm = ({
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor={`gender-${index}`}>
-                    Gender{isDomestic ? "" : " (as on passport)"} <span className="text-destructive">*</span>
+                    {tText("Gender")}{isDomestic ? "" : tText(" (as on passport)")} <span className="text-destructive">*</span>
                   </Label>
                   <Select value={passenger.gender} onValueChange={(v) => update(index, "gender", v)} disabled={disabled}>
                     <SelectTrigger id={`gender-${index}`} className="bg-background">
-                      <SelectValue placeholder="Select" />
+                      <SelectValue placeholder={tText("Select")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="m">Male</SelectItem>
-                      <SelectItem value="f">Female</SelectItem>
+                      <SelectItem value="m">{tText("Male")}</SelectItem>
+                      <SelectItem value="f">{tText("Female")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -250,14 +252,14 @@ const DuffelPassengerForm = ({
               {isDomestic && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor={`nationality-domestic-${index}`}>Nationality</Label>
+                    <Label htmlFor={`nationality-domestic-${index}`}>{tText("Nationality")}</Label>
                     <Select
                       value={passenger.nationality}
                       onValueChange={(v) => update(index, "nationality", v)}
                       disabled={disabled}
                     >
                       <SelectTrigger id={`nationality-domestic-${index}`} className="bg-background">
-                        <SelectValue placeholder="Select nationality" />
+                        <SelectValue placeholder={tText("Select nationality")} />
                       </SelectTrigger>
                       <SelectContent className="max-h-72">
                         {COUNTRIES.map((c) => (
@@ -272,14 +274,12 @@ const DuffelPassengerForm = ({
               {requireDocuments && !isDomestic && (
                 <div className="pt-2 border-t border-border space-y-4">
                   <p className="text-sm font-medium text-muted-foreground">
-                    Passport details — required for international travel
-                  </p>
+                    {tText("Passport details — required for international travel")}</p>
                   <p className="text-xs text-muted-foreground">
-                    This itinerary crosses an international border, so a valid passport is mandatory for every traveller.
-                  </p>
+                    {tText("This itinerary crosses an international border, so a valid passport is mandatory for every traveller.")}</p>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor={`passport-${index}`}>Passport Number <span className="text-destructive">*</span></Label>
+                      <Label htmlFor={`passport-${index}`}>{tText("Passport Number ")}<span className="text-destructive">*</span></Label>
                       <Input
                         id={`passport-${index}`}
                         className="bg-background"
@@ -291,7 +291,7 @@ const DuffelPassengerForm = ({
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor={`passport-exp-${index}`}>Passport expiry <span className="text-destructive">*</span></Label>
+                      <Label htmlFor={`passport-exp-${index}`}>{tText("Passport expiry ")}<span className="text-destructive">*</span></Label>
                       <Input
                         id={`passport-exp-${index}`}
                         type="date"
@@ -303,14 +303,14 @@ const DuffelPassengerForm = ({
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor={`issuing-${index}`}>Issuing country <span className="text-destructive">*</span></Label>
+                      <Label htmlFor={`issuing-${index}`}>{tText("Issuing country ")}<span className="text-destructive">*</span></Label>
                       <Select
                         value={passenger.issuingCountry}
                         onValueChange={(v) => update(index, "issuingCountry", v)}
                         disabled={disabled}
                       >
                         <SelectTrigger id={`issuing-${index}`} className="bg-background">
-                          <SelectValue placeholder="Select country" />
+                          <SelectValue placeholder={tText("Select country")} />
                         </SelectTrigger>
                         <SelectContent className="max-h-72">
                           {COUNTRIES.map((c) => (
@@ -320,14 +320,14 @@ const DuffelPassengerForm = ({
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor={`nationality-${index}`}>Nationality <span className="text-destructive">*</span></Label>
+                      <Label htmlFor={`nationality-${index}`}>{tText("Nationality ")}<span className="text-destructive">*</span></Label>
                       <Select
                         value={passenger.nationality}
                         onValueChange={(v) => update(index, "nationality", v)}
                         disabled={disabled}
                       >
                         <SelectTrigger id={`nationality-${index}`} className="bg-background">
-                          <SelectValue placeholder="Select nationality" />
+                          <SelectValue placeholder={tText("Select nationality")} />
                         </SelectTrigger>
                         <SelectContent className="max-h-72">
                           {COUNTRIES.map((c) => (
@@ -346,15 +346,14 @@ const DuffelPassengerForm = ({
 
       <Card className="border-border">
         <CardHeader className="pb-3">
-          <CardTitle className="text-lg">Contact details</CardTitle>
+          <CardTitle className="text-lg">{tText("Contact details")}</CardTitle>
           <p className="text-sm text-muted-foreground">
-            Your ticket, booking reference and any airline updates are sent here.
-          </p>
+            {tText("Your ticket, booking reference and any airline updates are sent here.")}</p>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="contact-email">Email address <span className="text-destructive">*</span></Label>
+              <Label htmlFor="contact-email">{tText("Email address ")}<span className="text-destructive">*</span></Label>
               <Input
                 id="contact-email"
                 type="email"
@@ -368,7 +367,7 @@ const DuffelPassengerForm = ({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="contact-phone">Phone number <span className="text-destructive">*</span></Label>
+              <Label htmlFor="contact-phone">{tText("Phone number ")}<span className="text-destructive">*</span></Label>
               <div className="flex gap-2">
                 <Select
                   value={phoneCountry.iso}
@@ -379,7 +378,7 @@ const DuffelPassengerForm = ({
                     onContactChange({ ...contact, phone: composePhoneNumber(next.dial, phoneNational) });
                   }}
                 >
-                  <SelectTrigger className="w-[132px] bg-background" aria-label="Phone country code">
+                  <SelectTrigger className="w-[132px] bg-background" aria-label={tText("Phone country code")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="max-h-72">
@@ -409,8 +408,7 @@ const DuffelPassengerForm = ({
                 />
               </div>
               <p className="text-xs text-muted-foreground">
-                Select your country code (e.g. +91 for India) and enter your mobile number.
-              </p>
+                {tText("Select your country code (e.g. +91 for India) and enter your mobile number.")}</p>
             </div>
 
           </div>
@@ -427,13 +425,11 @@ const DuffelPassengerForm = ({
                 ? "I confirm the traveller names match their government-issued ID and I accept the "
                 : "I confirm the traveller names match their passports and I accept the "}
               <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-primary underline">
-                Terms &amp; Conditions
-              </a>
-              , the{" "}
+                {tText("Terms & Conditions")}</a>
+              {tText(", the")}{" "}
               <a href="/refund-policy" target="_blank" rel="noopener noreferrer" className="text-primary underline">
-                Refund Policy
-              </a>{" "}
-              and the airline&apos;s fare rules. <span className="text-destructive">*</span>
+                {tText("Refund Policy")}</a>{" "}
+              {tText("and the airline's fare rules. ")}<span className="text-destructive">*</span>
             </Label>
           </div>
         </CardContent>

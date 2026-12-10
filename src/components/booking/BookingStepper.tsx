@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { cn } from "@/lib/utils";
 import { Check, Plane, Hotel, Users, Tag, CreditCard } from "lucide-react";
 
@@ -9,6 +10,7 @@ interface BookingStepperProps {
 const stepIcons = [Plane, Hotel, Users, Tag, CreditCard];
 
 const BookingStepper = ({ currentStep, steps }: BookingStepperProps) => {
+  const { tText } = useLanguage();
   return (
     <div className="flex items-center justify-between w-full max-w-2xl mx-auto mb-8">
       {steps.map((step, index) => {
@@ -35,7 +37,7 @@ const BookingStepper = ({ currentStep, steps }: BookingStepperProps) => {
                   isActive ? "text-primary" : "text-muted-foreground"
                 )}
               >
-                {step}
+                {tText(step)}
               </span>
             </div>
             {index < steps.length - 1 && (

@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Loader2 } from "lucide-react";
@@ -63,6 +64,7 @@ function isEmailOtpType(t: string): t is EmailOtpType {
 }
 
 const AuthCallback = () => {
+  const { tText } = useLanguage();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [error, setError] = useState<string | null>(null);
@@ -79,7 +81,7 @@ const AuthCallback = () => {
       cancelled = true;
       if (timeoutId) clearTimeout(timeoutId);
       unsubscribe?.();
-      toast.success("Signed in successfully");
+      toast.success(tText("Signed in successfully"));
       navigate(path, { replace: true });
     };
 
@@ -174,20 +176,18 @@ const AuthCallback = () => {
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-6 text-center text-sm text-muted-foreground">
         {error ? (
           <>
-            <p className="max-w-md text-destructive">{error}</p>
+            <p className="max-w-md text-destructive">{tText(error)}</p>
             <Button
               type="button"
               className="rounded-md border border-border px-4 py-2 text-sm font-medium hover:bg-muted"
               onClick={() => navigate("/auth/signin", { replace: true })}
             >
-              Back to sign in
-            </Button>
+              {tText("Back to sign in")}</Button>
           </>
         ) : (
           <>
             <Loader2 className="h-6 w-6 animate-spin text-primary" />
-            Finishing sign in...
-          </>
+            {tText("Finishing sign in...")}</>
         )}
       </div>
     </>

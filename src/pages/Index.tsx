@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import IntentGuideSection from "@/components/seo/IntentGuideSection";
 import { homeGuide } from "@/data/flightIntentGuides";
 import { HOME_CANONICAL, HOME_DESCRIPTION, HOME_H1, HOME_TITLE } from "@/data/homepageSeo";
@@ -83,6 +84,7 @@ const shuffleArray = <T,>(array: T[]): T[] => {
 };
 
 const Index = () => {
+  const { tText } = useLanguage();
   const [selectedDeal, setSelectedDeal] = useState<Deal | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -262,7 +264,7 @@ const Index = () => {
 
       <main id="main-content">
       {/* Hero — cinematic background with parallax & effects */}
-      <section className="relative w-full overflow-hidden min-h-[540px] md:min-h-[600px]" aria-label="Search flights and hotels in the USA">
+      <section className="relative w-full overflow-hidden min-h-[540px] md:min-h-[600px]" aria-label={tText("Search flights and hotels in the USA")}>
         <HeroBackground />
 
         <div className="container mx-auto px-4 relative z-10 pt-28 md:pt-36 pb-10 md:pb-14">
@@ -274,15 +276,14 @@ const Index = () => {
           >
             <p className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-xs font-semibold text-white uppercase tracking-wider mb-5 shadow-lg">
               <Shield className="w-3.5 h-3.5 text-sky-300" aria-hidden="true" />
-              Flights &amp; Hotels — All 50 States
-            </p>
+              {tText("Flights & Hotels — All 50 States")}</p>
             <h1 className="font-sans text-balance text-3xl sm:text-4xl md:text-5xl font-bold text-white leading-snug tracking-normal mb-4 drop-shadow-md max-w-4xl mx-auto">
-              {HOME_H1}
+              {tText(HOME_H1)}
             </h1>
           </motion.div>
 
           {/* Quick service pills with hover — SEO internal links */}
-          <nav aria-label="Book flights or hotels" className="flex flex-wrap justify-center gap-2 mb-6 max-w-md mx-auto">
+          <nav aria-label={tText("Book flights or hotels")} className="flex flex-wrap justify-center gap-2 mb-6 max-w-md mx-auto">
             {[
               { to: "/flights", label: "Search Flights", icon: Plane, title: "Search cheap flights USA — Tripile", className: "search-tab-flights" },
               { to: "/hotels", label: "Search Hotels", icon: Hotel, title: "Search cheap hotels USA — Tripile", className: "search-tab-hotels" },
@@ -294,7 +295,7 @@ const Index = () => {
                 className={`hero-service-pill ${className} inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold text-white/90 bg-white/10 border border-white/20 backdrop-blur-sm`}
               >
                 <Icon className="hero-pill-icon w-4 h-4" aria-hidden="true" />
-                {label}
+                {tText(label)}
               </Link>
             ))}
           </nav>
@@ -316,10 +317,10 @@ const Index = () => {
 
           {/* Popular US destinations — SEO internal links */}
           <nav
-            aria-label="Popular US travel destinations"
+            aria-label={tText("Popular US travel destinations")}
             className="flex flex-wrap justify-center gap-2 mt-6 max-w-3xl mx-auto"
           >
-            <span className="text-xs text-white/60 font-medium self-center mr-1">Trending flights:</span>
+            <span className="text-xs text-white/60 font-medium self-center mr-1">{tText("Trending flights:")}</span>
             {heroDestinations.map((dest) => (
               <Link
                 key={dest.slug}
@@ -335,7 +336,7 @@ const Index = () => {
       </section>
 
       {/* Trust stats bar */}
-      <section aria-label="Tripile trust metrics" className="bg-white dark:bg-slate-950 border-b border-slate-100 dark:border-slate-800">
+      <section aria-label={tText("Tripile trust metrics")} className="bg-white dark:bg-slate-950 border-b border-slate-100 dark:border-slate-800">
         <div className="container mx-auto px-4 py-5">
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-8 max-w-4xl mx-auto">
             {[
@@ -346,7 +347,7 @@ const Index = () => {
               <Link
                 key={label}
                 to={href}
-                title={`${label} — Tripile`}
+                title={`${tText(label)} — Tripile`}
                 className="flex items-center justify-center gap-3 group hover:opacity-80 transition-opacity"
               >
                 <div className={`w-10 h-10 rounded-xl bg-slate-50 dark:bg-slate-900 flex items-center justify-center ${color} group-hover:scale-110 transition-transform duration-200`}>
@@ -354,7 +355,7 @@ const Index = () => {
                 </div>
                 <div className="text-left">
                   <p className="text-lg font-extrabold text-foreground leading-none">{value}</p>
-                  <p className="text-xs text-muted-foreground font-medium mt-0.5">{label}</p>
+                  <p className="text-xs text-muted-foreground font-medium mt-0.5">{tText(label)}</p>
                 </div>
               </Link>
             ))}
@@ -409,12 +410,10 @@ const Index = () => {
             transition={{ duration: 0.5 }}
             className="text-center mb-12"
           >
-            <p className="text-xs font-semibold text-primary uppercase tracking-widest mb-2">Why Tripile</p>
-            <h2 className="font-display text-2xl md:text-3xl font-bold mb-3">Why Travelers Choose Tripile</h2>
+            <p className="text-xs font-semibold text-primary uppercase tracking-widest mb-2">{tText("Why Tripile")}</p>
+            <h2 className="font-display text-2xl md:text-3xl font-bold mb-3">{tText("Why Travelers Choose Tripile")}</h2>
             <p className="text-muted-foreground max-w-xl mx-auto text-sm">
-              Join over <strong className="text-foreground">2,500</strong> satisfied travelers who trust us to find
-              the best deals, every day.
-            </p>
+              {tText("Join over ")}<strong className="text-foreground">2,500</strong> {tText(" satisfied travelers who trust us to find the best deals, every day.")}</p>
           </motion.div>
 
           {/* Cards Grid */}
@@ -445,17 +444,17 @@ const Index = () => {
                   <div className="flex items-baseline gap-1.5 mb-1">
                     <span className={`text-xl font-extrabold ${item.color}`}>{item.stat}</span>
                     <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">
-                      {item.statLabel}
+                      {tText(item.statLabel)}
                     </span>
                   </div>
-                  <h3 className="font-bold text-sm text-foreground mb-1.5">{item.title}</h3>
-                  <p className="text-xs text-muted-foreground leading-relaxed">{item.description}</p>
+                  <h3 className="font-bold text-sm text-foreground mb-1.5">{tText(item.title)}</h3>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{tText(item.description)}</p>
                   <Link
                     to={item.link}
                     title={item.linkTitle}
                     className={`inline-flex items-center gap-1 mt-3 text-xs font-semibold ${item.color} hover:opacity-80 transition-opacity`}
                   >
-                    {item.linkLabel} <ArrowRight className="w-3 h-3" />
+                    {tText(item.linkLabel)} <ArrowRight className="w-3 h-3" />
                   </Link>
                 </div>
               </motion.div>
@@ -475,7 +474,7 @@ const Index = () => {
               title="Read Tripile customer reviews"
               className="text-primary font-semibold hover:underline flex items-center gap-1"
             >
-              Read reviews <ArrowRight className="w-3.5 h-3.5" />
+              {tText("Read reviews ")}<ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </motion.div>
         </div>
@@ -491,17 +490,16 @@ const Index = () => {
             className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-12 gap-4"
           >
             <motion.div variants={fadeInUp}>
-              <h2 className="font-display text-3xl md:text-4xl font-bold mb-2">Featured Deals</h2>
-              <p className="text-muted-foreground">Handpicked offers refreshed daily</p>
+              <h2 className="font-display text-3xl md:text-4xl font-bold mb-2">{tText("Featured Deals")}</h2>
+              <p className="text-muted-foreground">{tText("Handpicked offers refreshed daily")}</p>
             </motion.div>
             <motion.div variants={fadeInUp} className="flex gap-3">
               <Button variant="outline" className="gap-2 rounded-xl hover:bg-muted/50" onClick={handleRefreshDeals}>
                 <RefreshCw className="w-4 h-4" />
-                Refresh
-              </Button>
+                {tText("Refresh")}</Button>
               <Link to="/deals" title="View all featured travel deals on Tripile">
                 <Button className="gap-2 rounded-xl btn-premium">
-                  View All <ArrowRight className="w-4 h-4" />
+                  {tText("View All ")}<ArrowRight className="w-4 h-4" />
                 </Button>
               </Link>
             </motion.div>
@@ -516,13 +514,11 @@ const Index = () => {
           >
             {featuredDeals.length === 0 && (
               <div className="col-span-full rounded-2xl border border-dashed border-border bg-card p-10 text-center">
-                <p className="text-lg font-semibold text-foreground">New travel deals are coming soon.</p>
+                <p className="text-lg font-semibold text-foreground">{tText("New travel deals are coming soon.")}</p>
                 <p className="mt-2 text-sm text-muted-foreground">
-                  In the meantime, search live flight prices or browse current offers.
-                </p>
+                  {tText("In the meantime, search live flight prices or browse current offers.")}</p>
                 <Link to="/deals" className="mt-4 inline-block text-sm font-semibold text-primary hover:underline">
-                  See current deals
-                </Link>
+                  {tText("See current deals")}</Link>
               </div>
             )}
             {featuredDeals.map((deal, index) => (
@@ -559,11 +555,9 @@ const Index = () => {
             className="mb-12"
           >
             <motion.h2 variants={fadeInUp} className="font-display text-3xl md:text-4xl font-bold mb-2">
-              Tailored Travel Deals
-            </motion.h2>
+              {tText("Tailored Travel Deals")}</motion.h2>
             <motion.p variants={fadeInUp} className="text-muted-foreground max-w-3xl">
-              From weekend escapes to last-minute flights, travel with the best deals handpicked by our team.
-            </motion.p>
+              {tText("From weekend escapes to last-minute flights, travel with the best deals handpicked by our team.")}</motion.p>
           </motion.div>
           <motion.div
             initial="initial"
@@ -619,14 +613,11 @@ const Index = () => {
                 transition={{ delay: 0.2, duration: 0.6 }}
                 className="p-8 md:p-10 flex flex-col justify-center"
               >
-                <p className="text-xs font-semibold text-primary uppercase tracking-widest mb-2">Member Benefits</p>
+                <p className="text-xs font-semibold text-primary uppercase tracking-widest mb-2">{tText("Member Benefits")}</p>
                 <h2 className="font-display text-2xl md:text-3xl font-bold mb-3">
-                  Sign Up &amp; Unlock Exclusive Rewards
-                </h2>
+                  {tText("Sign Up & Unlock Exclusive Rewards")}</h2>
                 <p className="text-sm text-muted-foreground mb-6">
-                  Join free and get instant access to member-only deals, price alerts, and travel perks — no credit card
-                  needed.
-                </p>
+                  {tText("Join free and get instant access to member-only deals, price alerts, and travel perks — no credit card needed.")}</p>
 
                 <div className="grid grid-cols-2 gap-3 mb-7">
                   {[
@@ -641,14 +632,14 @@ const Index = () => {
                       <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-xs shrink-0">
                         {icon}
                       </div>
-                      <span className="text-sm font-medium text-foreground">{label}</span>
+                      <span className="text-sm font-medium text-foreground">{tText(label)}</span>
                     </div>
                   ))}
                 </div>
 
                 <Link to="/account" title="Join Tripile free — member deals & travel perks" className="block">
                   <Button size="lg" className="w-full font-bold rounded-xl btn-premium gap-2">
-                    Join Free — No Credit Card <ArrowRight className="w-4 h-4" />
+                    {tText("Join Free — No Credit Card ")}<ArrowRight className="w-4 h-4" />
                   </Button>
                 </Link>
               </motion.div>
@@ -674,19 +665,15 @@ const Index = () => {
             {/* Eyebrow */}
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/15 bg-white/5 text-xs font-semibold text-white/70 tracking-widest uppercase mb-8">
               <Plane className="w-3.5 h-3.5 text-blue-400" />
-              Start Flying Smarter Today
-            </div>
+              {tText("Start Flying Smarter Today")}</div>
 
             <h2 className="font-display text-4xl md:text-6xl font-extrabold text-white mb-5 leading-tight">
-              Ready to Find Your
-              <span className="bg-gradient-to-r from-blue-400 via-sky-300 to-indigo-400 bg-clip-text text-transparent">
+              {tText("Ready to Find Your")}<span className="bg-gradient-to-r from-blue-400 via-sky-300 to-indigo-400 bg-clip-text text-transparent">
                 {" "}
-                Best Fare?
-              </span>
+                {tText("Best Fare?")}</span>
             </h2>
             <p className="text-base md:text-lg mb-10 text-white/65 max-w-xl mx-auto leading-relaxed">
-              Compare 500+ airlines in seconds, unlock exclusive member deals, and book with zero hidden fees.
-            </p>
+              {tText("Compare 500+ airlines in seconds, unlock exclusive member deals, and book with zero hidden fees.")}</p>
 
             {/* CTAs */}
             <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
@@ -695,7 +682,7 @@ const Index = () => {
                   size="lg"
                   className="gap-2 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-2xl shadow-[0_4px_32px_rgba(59,130,246,0.45)] hover:shadow-[0_6px_40px_rgba(59,130,246,0.6)] transition-all duration-200 hover:-translate-y-0.5 px-8"
                 >
-                  Sign Up Free <ArrowRight className="w-5 h-5" />
+                  {tText("Sign Up Free ")}<ArrowRight className="w-5 h-5" />
                 </Button>
               </Link>
               <Link to="/deals" title="Browse all Tripile flight & travel deals">
@@ -704,8 +691,7 @@ const Index = () => {
                   variant="outline"
                   className="bg-white/5 border-white/20 text-white hover:bg-white/10 rounded-2xl px-8"
                 >
-                  Browse All Deals
-                </Button>
+                  {tText("Browse All Deals")}</Button>
               </Link>
             </div>
 
@@ -721,7 +707,7 @@ const Index = () => {
                   {i > 0 && <span className="w-px h-4 bg-white/15" />}
                   <div>
                     <span className="font-extrabold text-white text-base">{val}</span>
-                    <span className="ml-1">{label}</span>
+                    <span className="ml-1">{tText(label)}</span>
                   </div>
                 </div>
               ))}
@@ -742,7 +728,7 @@ const Index = () => {
       ]} />
       <section className="py-16 bg-muted/30">
         <div className="container mx-auto px-4 max-w-3xl">
-          <h2 className="font-display text-2xl md:text-3xl font-bold text-center mb-8">Frequently Asked Questions</h2>
+          <h2 className="font-display text-2xl md:text-3xl font-bold text-center mb-8">{tText("Frequently Asked Questions")}</h2>
           <Accordion type="single" collapsible>
             {[
               { q: "How do I find the cheapest flights on Tripile.com?", a: "Use our search tool to compare fares across 500+ airlines. Be flexible with dates, book midweek, and set price alerts for the best deals." },
@@ -754,10 +740,10 @@ const Index = () => {
             ].map((faq, i) => (
               <AccordionItem key={i} value={`home-faq-${i}`} className="border-border">
                 <AccordionTrigger className="text-sm text-left hover:text-primary transition-colors">
-                  {faq.q}
+                  {tText(faq.q)}
                 </AccordionTrigger>
                 <AccordionContent className="text-sm text-muted-foreground">
-                  {faq.a}
+                  {tText(faq.a)}
                 </AccordionContent>
               </AccordionItem>
             ))}

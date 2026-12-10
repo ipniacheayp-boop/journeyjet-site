@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -17,12 +18,13 @@ interface CouponSectionProps {
 }
 
 const CouponSection = ({ totalPrice, appliedCoupon, discount, onApplyCoupon, onRemoveCoupon, disabled }: CouponSectionProps) => {
+  const { tText } = useLanguage();
   const [couponInput, setCouponInput] = useState("");
 
   const validateAndApply = (code: string) => {
     const coupon = availableCoupons.find((c) => c.code === code.toUpperCase().trim());
     if (!coupon) {
-      toast.error("Invalid coupon code");
+      toast.error(tText("Invalid coupon code"));
       return;
     }
     if (totalPrice < coupon.minOrder) {
@@ -49,13 +51,12 @@ const CouponSection = ({ totalPrice, appliedCoupon, discount, onApplyCoupon, onR
       <CardHeader className="pb-3">
         <CardTitle className="text-lg flex items-center gap-2">
           <Tag className="w-4 h-4" />
-          Coupons & Discounts
-        </CardTitle>
+          {tText("Coupons & Discounts")}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Available coupons */}
         <div className="space-y-2">
-          <p className="text-sm font-medium text-muted-foreground">Available Coupons</p>
+          <p className="text-sm font-medium text-muted-foreground">{tText("Available Coupons")}</p>
           <div className="grid gap-2">
             {availableCoupons.map((coupon) => {
               const isApplied = appliedCoupon === coupon.code;
@@ -83,14 +84,12 @@ const CouponSection = ({ totalPrice, appliedCoupon, discount, onApplyCoupon, onR
                   </div>
                   {isApplied ? (
                     <Badge className="bg-primary text-primary-foreground gap-1">
-                      <Check className="w-3 h-3" /> Applied
-                    </Badge>
+                      <Check className="w-3 h-3" /> {tText(" Applied")}</Badge>
                   ) : !isEligible ? (
                     <Badge variant="outline" className="text-xs">Min ${coupon.minOrder}</Badge>
                   ) : (
                     <Button variant="ghost" size="sm" className="text-primary text-xs" disabled={disabled}>
-                      Apply
-                    </Button>
+                      {tText("Apply")}</Button>
                   )}
                 </div>
               );
@@ -101,7 +100,7 @@ const CouponSection = ({ totalPrice, appliedCoupon, discount, onApplyCoupon, onR
         {/* Manual input */}
         <div className="flex gap-2">
           <Input
-            placeholder="Enter coupon code"
+            placeholder={tText("Enter coupon code")}
             value={couponInput}
             onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
             disabled={disabled || !!appliedCoupon}
@@ -113,8 +112,7 @@ const CouponSection = ({ totalPrice, appliedCoupon, discount, onApplyCoupon, onR
             onClick={() => validateAndApply(couponInput)}
             disabled={disabled || !couponInput || !!appliedCoupon}
           >
-            Apply
-          </Button>
+            {tText("Apply")}</Button>
         </div>
 
         {/* Applied coupon */}
@@ -130,7 +128,7 @@ const CouponSection = ({ totalPrice, appliedCoupon, discount, onApplyCoupon, onR
               type="button"
               variant="ghost"
               size="sm"
-              onClick={() => { onRemoveCoupon(); toast.info("Coupon removed"); }}
+              onClick={() => { onRemoveCoupon(); toast.info(tText("Coupon removed")); }}
               disabled={disabled}
               aria-label={`Remove coupon ${appliedCoupon}`}
             >

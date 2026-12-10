@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeftRight, Calendar, ChevronLeft, ChevronRight } from "lucide-react";
@@ -175,6 +176,7 @@ function buildFlightOffer(deal: FlightDeal) {
 }
 
 const HandpickedFlightDeals = () => {
+  const { tText, formatDate } = useLanguage();
   const trackRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
 
@@ -190,25 +192,21 @@ const HandpickedFlightDeals = () => {
         <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-6 md:p-10 shadow-sm">
           <div className="text-center">
             <span className="inline-block rounded-full bg-gradient-to-r from-amber-500 to-orange-600 px-4 py-1.5 text-[11px] font-bold uppercase tracking-widest text-white">
-              Deals of the Week
-            </span>
+              {tText("Deals of the Week")}</span>
             <h2
               id="handpicked-deals-heading"
               className="font-display mt-4 text-2xl font-extrabold uppercase tracking-tight text-foreground md:text-4xl"
             >
-              Handpicked Top Flight Deals
-            </h2>
+              {tText("Handpicked Top Flight Deals")}</h2>
             <p className="mx-auto mt-3 max-w-3xl text-sm text-muted-foreground md:text-base">
-              Get access to unbeatable flight offers tailored to your travel needs. Explore and book the lowest fares on
-              top airlines.
-            </p>
+              {tText("Get access to unbeatable flight offers tailored to your travel needs. Explore and book the lowest fares on top airlines.")}</p>
           </div>
 
           <div className="relative mt-8">
             <button
               type="button"
               onClick={() => scrollBy(-1)}
-              aria-label="Show previous flight deals"
+              aria-label={tText("Show previous flight deals")}
               className="absolute -left-3 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-foreground shadow-md transition hover:bg-slate-50 md:flex dark:border-slate-700 dark:bg-slate-900"
             >
               <ChevronLeft className="h-5 w-5" aria-hidden="true" />
@@ -216,7 +214,7 @@ const HandpickedFlightDeals = () => {
             <button
               type="button"
               onClick={() => scrollBy(1)}
-              aria-label="Show next flight deals"
+              aria-label={tText("Show next flight deals")}
               className="absolute -right-3 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-foreground shadow-md transition hover:bg-slate-50 md:flex dark:border-slate-700 dark:bg-slate-900"
             >
               <ChevronRight className="h-5 w-5" aria-hidden="true" />
@@ -248,19 +246,19 @@ const HandpickedFlightDeals = () => {
                     <p className="mt-2 flex items-center gap-2 text-sm font-medium text-muted-foreground">
                       <span className="text-foreground">{deal.airline}</span>
                       <span className="text-primary" aria-hidden="true">•</span>
-                      <span>{deal.cabin}</span>
+                      <span>{tText(deal.cabin)}</span>
                     </p>
 
                     <p className="mt-3 flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2 text-sm text-foreground dark:bg-slate-900">
                       <Calendar className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-                      {deal.depart} – {deal.ret}
+                      {formatDate(new Date(deal.depart), { month: "short", day: "numeric", year: "numeric" })} – {formatDate(new Date(deal.ret), { month: "short", day: "numeric", year: "numeric" })}
                     </p>
 
                     <div className="mt-4 flex items-end justify-between border-t border-slate-100 pt-4 dark:border-slate-800">
                       <div>
-                        <p className="text-xs font-semibold text-muted-foreground">Starting From</p>
+                        <p className="text-xs font-semibold text-muted-foreground">{tText("Starting From")}</p>
                         <p className="text-2xl font-extrabold text-emerald-600">${Math.ceil(deal.price)}</p>
-                        <p className="text-xs text-muted-foreground">Per Person</p>
+                        <p className="text-xs text-muted-foreground">{tText("Per Person")}</p>
                       </div>
                       <Button
                         className="rounded-xl"
@@ -274,8 +272,7 @@ const HandpickedFlightDeals = () => {
                         }}
                         aria-label={`Book ${deal.from} to ${deal.to} flight deal`}
                       >
-                        Book Now
-                      </Button>
+                        {tText("Book Now")}</Button>
                     </div>
                   </div>
                 </article>
@@ -284,19 +281,15 @@ const HandpickedFlightDeals = () => {
           </div>
 
           <div className="mt-6 space-y-1 text-xs leading-relaxed text-muted-foreground md:text-sm">
-            <p className="font-bold text-foreground">*Note: All fares are quoted in USD.</p>
+            <p className="font-bold text-foreground">{tText("*Note: All fares are quoted in USD.")}</p>
             <p>
-              The fares mentioned above are for flight tickets and inclusive of fuel surcharges,{" "}
+              {tText("The fares mentioned above are for flight tickets and inclusive of fuel surcharges,")}{" "}
               <Link to="/taxes-fees" className="underline hover:text-primary">
-                service fee and taxes
-              </Link>
-              . Based on historical data, these fares are subject to change without prior notice and cannot be
-              guaranteed at the time of booking. Kindly go through our{" "}
+                {tText("service fee and taxes")}</Link>
+              {tText(". Based on historical data, these fares are subject to change without prior notice and cannot be guaranteed at the time of booking. Kindly go through our")}{" "}
               <Link to="/terms" className="underline hover:text-primary">
-                terms and conditions
-              </Link>{" "}
-              before booking.
-            </p>
+                {tText("terms and conditions")}</Link>{" "}
+              {tText("before booking.")}</p>
           </div>
         </div>
       </div>

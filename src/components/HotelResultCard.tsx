@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -52,6 +53,7 @@ function formatBusinessStatus(s?: string): string {
 }
 
 export function HotelResultCard({ hotel, onBook }: HotelResultCardProps) {
+  const { tText } = useLanguage();
   const offer = hotel.offers?.[0] || hotel;
   // ⚠️ STRIPE SANCTIONS COMPLIANCE — block booking for restricted destinations
   // even if a restricted hotel reaches this card via a direct API response.
@@ -134,8 +136,7 @@ export function HotelResultCard({ hotel, onBook }: HotelResultCardProps) {
           />
           {Array.isArray(hotel.photos) && hotel.photos.length > 1 && (
             <span className="absolute bottom-2 right-2 text-xs font-medium bg-black/60 text-white px-2 py-0.5 rounded">
-              {hotel.photos.length} photos
-            </span>
+              {hotel.photos.length} {tText(" photos")}</span>
           )}
         </div>
       )}
@@ -158,12 +159,12 @@ export function HotelResultCard({ hotel, onBook }: HotelResultCardProps) {
               <>
                 <div className="flex items-center gap-2 justify-end mb-1">
                   <Badge variant="secondary">
-                    {offer.price?.priceType === "confirmed" ? "Confirmed price" : "Estimated price"}
+                    {offer.price?.priceType === "confirmed" ? tText("Confirmed price") : tText("Estimated price")}
                   </Badge>
                 </div>
                 <div className="text-2xl font-bold text-primary">{formatCurrency(price, currency)}</div>
                 <p className="text-sm text-muted-foreground">
-                  {currency} total{stayNights ? ` · ${stayNights} night${stayNights > 1 ? "s" : ""}` : ""}
+                  {currency} {tText(" total")}{stayNights ? ` · ${stayNights} night${stayNights > 1 ? "s" : ""}` : ""}
                 </p>
                 {offer.price?.variations?.average?.total && (
                   <p className="text-xs text-muted-foreground">
@@ -171,12 +172,11 @@ export function HotelResultCard({ hotel, onBook }: HotelResultCardProps) {
                   </p>
                 )}
                 <p className="text-xs text-muted-foreground">
-                  {offer.price?.taxesIncluded ? "Incl. taxes & fees" : "Taxes may not be included"}
+                  {offer.price?.taxesIncluded ? tText("Incl. taxes & fees") : tText("Taxes may not be included")}
                 </p>
                 {offer.price?.priceType !== "confirmed" && (
                   <p className="text-xs text-muted-foreground max-w-[11rem] ml-auto">
-                    Final bookable price is confirmed before payment.
-                  </p>
+                    {tText("Final bookable price is confirmed before payment.")}</p>
                 )}
               </>
             ) : null}
@@ -189,30 +189,29 @@ export function HotelResultCard({ hotel, onBook }: HotelResultCardProps) {
             <div className="rounded-lg border border-border/80 bg-muted/30 p-3 text-sm space-y-2">
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5">
                 <CalendarRange className="w-3.5 h-3.5" />
-                Your search
-              </p>
+                {tText("Your search")}</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {searchMeta.cityQuery && (
                   <div>
-                    <span className="text-muted-foreground">Destination</span>
+                    <span className="text-muted-foreground">{tText("Destination")}</span>
                     <p className="font-medium">{searchMeta.cityQuery}</p>
                   </div>
                 )}
                 {stayNights > 0 && (
                   <div>
-                    <span className="text-muted-foreground">Nights</span>
+                    <span className="text-muted-foreground">{tText("Nights")}</span>
                     <p className="font-medium">{stayNights}</p>
                   </div>
                 )}
                 {searchMeta.checkInDate && (
                   <div>
-                    <span className="text-muted-foreground">Check-in</span>
+                    <span className="text-muted-foreground">{tText("Check-in")}</span>
                     <p className="font-medium">{searchMeta.checkInDate}</p>
                   </div>
                 )}
                 {searchMeta.checkOutDate && (
                   <div>
-                    <span className="text-muted-foreground">Check-out</span>
+                    <span className="text-muted-foreground">{tText("Check-out")}</span>
                     <p className="font-medium">{searchMeta.checkOutDate}</p>
                   </div>
                 )}
@@ -243,8 +242,7 @@ export function HotelResultCard({ hotel, onBook }: HotelResultCardProps) {
             </span>
             <span className="inline-flex items-center gap-1 text-muted-foreground">
               <MessageSquare className="w-4 h-4" />
-              {reviewCount} reviews
-            </span>
+              {reviewCount} {tText(" reviews")}</span>
             {googlePlace?.priceLevel != null && String(googlePlace.priceLevel).length > 0 && (
               <Badge variant="outline" className="font-normal">
                 {formatPriceLevel(String(googlePlace.priceLevel))}
@@ -263,7 +261,7 @@ export function HotelResultCard({ hotel, onBook }: HotelResultCardProps) {
 
           {primaryTypeLabel && (
             <p className="text-xs text-muted-foreground">
-              <span className="font-medium text-foreground">Primary type:</span> {primaryTypeLabel}
+              <span className="font-medium text-foreground">{tText("Primary type:")}</span> {primaryTypeLabel}
             </p>
           )}
 
@@ -276,8 +274,7 @@ export function HotelResultCard({ hotel, onBook }: HotelResultCardProps) {
               ))}
               {displayTypes.length > 12 && (
                 <Badge variant="outline" className="text-xs">
-                  +{displayTypes.length - 12} more
-                </Badge>
+                  +{displayTypes.length - 12} {tText(" more")}</Badge>
               )}
             </div>
           )}
@@ -303,7 +300,7 @@ export function HotelResultCard({ hotel, onBook }: HotelResultCardProps) {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Website <ExternalLink className="w-3 h-3" />
+                {tText("Website ")}<ExternalLink className="w-3 h-3" />
               </a>
             </div>
           )}
@@ -312,8 +309,7 @@ export function HotelResultCard({ hotel, onBook }: HotelResultCardProps) {
             <div className="text-sm space-y-1">
               <p className="font-medium flex items-center gap-1.5">
                 <Clock className="w-4 h-4" />
-                Hours
-              </p>
+                {tText("Hours")}</p>
               <ul className="text-muted-foreground space-y-0.5 pl-1">
                 {weekdayLines.map((line, idx) => (
                   <li key={idx} className="text-xs sm:text-sm">
@@ -329,9 +325,9 @@ export function HotelResultCard({ hotel, onBook }: HotelResultCardProps) {
             googlePlace?.paymentOptions ||
             googlePlace?.allowsDogs != null) && (
             <div className="text-xs space-y-1 rounded-md bg-muted/40 p-2">
-              <p className="font-medium text-sm">Amenities & access</p>
+              <p className="font-medium text-sm">{tText("Amenities & access")}</p>
               {googlePlace?.allowsDogs != null && (
-                <p className="text-muted-foreground">Allows dogs: {String(googlePlace.allowsDogs)}</p>
+                <p className="text-muted-foreground">{tText("Allows dogs: ")}{String(googlePlace.allowsDogs)}</p>
               )}
               {googlePlace?.accessibilityOptions != null && (
                 <pre className="text-[11px] whitespace-pre-wrap break-words max-h-24 overflow-y-auto">
@@ -353,13 +349,13 @@ export function HotelResultCard({ hotel, onBook }: HotelResultCardProps) {
 
           {offer.room && (
             <div className="text-sm">
-              <span className="font-medium">Room: </span>
+              <span className="font-medium">{tText("Room: ")}</span>
               {offer.room.description?.text || offer.room.typeEstimated?.category || "Standard"}
             </div>
           )}
           {offer.policies && (
             <div className="text-sm text-muted-foreground">
-              Cancellation: {offer.policies.cancellation?.type || "Check policy"}
+              {tText("Cancellation: ")}{offer.policies.cancellation?.type || "Check policy"}
             </div>
           )}
 
@@ -382,29 +378,26 @@ export function HotelResultCard({ hotel, onBook }: HotelResultCardProps) {
                 onClick={() => window.open(hotel.googleMapsUri, "_blank", "noopener,noreferrer")}
                 className="w-full"
               >
-                View on Google Maps
-              </Button>
+                {tText("View on Google Maps")}</Button>
             )}
             {isRestricted ? (
               <div className="space-y-2">
                 <div className="rounded-lg border-2 border-red-500/60 bg-red-50 dark:bg-red-950/30 p-3 flex items-start gap-2">
                   <AlertTriangle className="w-4 h-4 text-red-600 dark:text-red-400 mt-0.5 flex-shrink-0" />
                   <p className="text-xs text-red-700 dark:text-red-300 font-medium">
-                    {COMPLIANCE_COPY.shortNotice}
+                    {tText(COMPLIANCE_COPY.shortNotice)}
                   </p>
                 </div>
                 <Button disabled className="w-full" variant="secondary">
-                  {COMPLIANCE_COPY.paymentDisabledLabel}
+                  {tText(COMPLIANCE_COPY.paymentDisabledLabel)}
                 </Button>
               </div>
             ) : price > 0 ? (
               <Button onClick={() => onBook(hotel)} className="w-full">
-                Book Now
-              </Button>
+                {tText("Book Now")}</Button>
             ) : (
               <Button disabled className="w-full" variant="secondary">
-                Price unavailable
-              </Button>
+                {tText("Price unavailable")}</Button>
             )}
           </div>
         </div>

@@ -1,5 +1,7 @@
 # Architecture rules
 
+- Use the shared useLanguage external store and authored en/es dictionaries for interface translations; never maintain per-component language state or translate provider identifiers, because selection must update immediately without resetting booking state.
+
 - Keep Auth state listeners synchronous and defer server validation/profile hydration until after the auth lock is released; protected redirects wait for hydration, and registration profile metadata is persisted by the existing creation trigger.
 
 - Vercel must serve existing static files and prerendered pages before falling back to the Vite entry document, so direct authentication links work without replacing SEO assets.

@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { motion } from "framer-motion";
 import { Globe, Sparkles, Bell, Plane, ArrowRight, Briefcase, Shield, Zap, Map } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -67,6 +68,7 @@ const itemVariants = {
 };
 
 const ForTravelPros = () => {
+  const { tText } = useLanguage();
   return (
     <section className="py-16 md:py-24 bg-background" aria-labelledby="travel-pros-title">
       <div className="container mx-auto px-4">
@@ -78,13 +80,11 @@ const ForTravelPros = () => {
           transition={{ duration: 0.5 }}
           className="text-center mb-12"
         >
-          <p className="text-xs font-semibold text-primary uppercase tracking-widest mb-2">Smart Travel Tools</p>
+          <p className="text-xs font-semibold text-primary uppercase tracking-widest mb-2">{tText("Smart Travel Tools")}</p>
           <h2 id="travel-pros-title" className="text-2xl md:text-3xl font-bold text-foreground mb-3">
-            Built for Savvy Travelers
-          </h2>
+            {tText("Built for Savvy Travelers")}</h2>
           <p className="text-muted-foreground max-w-xl mx-auto text-sm">
-            Everything you need to find better fares, track flights, and travel with confidence.
-          </p>
+            {tText("Everything you need to find better fares, track flights, and travel with confidence.")}</p>
         </motion.div>
 
         {/* Tool Cards */}
@@ -111,7 +111,7 @@ const ForTravelPros = () => {
                 <span
                   className={`self-start text-[10px] font-bold px-2 py-0.5 rounded-full bg-gradient-to-r ${tool.gradient} text-white mb-4 uppercase tracking-wider`}
                 >
-                  {tool.badge}
+                  {tText(tool.badge)}
                 </span>
 
                 {/* Icon */}
@@ -121,15 +121,15 @@ const ForTravelPros = () => {
                   <Icon className="w-6 h-6 text-white" aria-hidden="true" />
                 </div>
 
-                <h3 className="text-base font-bold text-foreground mb-2">{tool.title}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed flex-1">{tool.subtitle}</p>
+                <h3 className="text-base font-bold text-foreground mb-2">{tText(tool.title)}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed flex-1">{tText(tool.subtitle)}</p>
 
                 <Link
                   to={tool.link}
                   title={tool.linkTitle}
                   className="inline-flex items-center gap-1.5 mt-5 text-sm font-semibold text-primary hover:text-primary/80 transition-colors"
                 >
-                  {tool.linkText}
+                  {tText(tool.linkText)}
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-200" />
                 </Link>
               </motion.div>
@@ -149,13 +149,13 @@ const ForTravelPros = () => {
             {perks.map(({ icon: PerkIcon, label }) => (
               <div key={label} className="flex items-center gap-2 text-sm text-muted-foreground font-medium">
                 <PerkIcon className="w-4 h-4 text-primary shrink-0" />
-                {label}
+                {tText(label)}
               </div>
             ))}
           </div>
           <Button asChild size="sm" className="shrink-0 rounded-xl bg-primary hover:bg-primary/90 font-semibold gap-2">
             <Link to="/account" title="Create your free Tripile account — member deals & alerts">
-              Get Started Free <ArrowRight className="w-4 h-4" />
+              {tText("Get Started Free ")}<ArrowRight className="w-4 h-4" />
             </Link>
           </Button>
         </motion.div>

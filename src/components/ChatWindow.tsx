@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,6 +13,7 @@ interface ChatWindowProps {
 }
 
 const ChatWindow = ({ onClose }: ChatWindowProps) => {
+  const { tText } = useLanguage();
   const { user } = useAuth();
   const { conversation, messages, isLoading, isSending, startChat, sendMessage, closeChat } = useChat();
   const [inputValue, setInputValue] = useState('');
@@ -59,13 +61,13 @@ const ChatWindow = ({ onClose }: ChatWindowProps) => {
               <MessageCircle className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-semibold">Live Chat</h3>
-              <p className="text-xs opacity-90">Please log in to chat</p>
+              <h3 className="font-semibold">{tText("Live Chat")}</h3>
+              <p className="text-xs opacity-90">{tText("Please log in to chat")}</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            aria-label="Close live chat window"
+            aria-label={tText("Close live chat window")}
             className="hover:bg-white/20 rounded-full p-2 transition-colors"
           >
             <X className="w-5 h-5" />
@@ -73,10 +75,9 @@ const ChatWindow = ({ onClose }: ChatWindowProps) => {
         </div>
         <div className="flex-1 p-4 flex items-center justify-center text-center text-muted-foreground">
           <div>
-            <p className="mb-4">Please log in to start chatting with our support team</p>
+            <p className="mb-4">{tText("Please log in to start chatting with our support team")}</p>
             <Button onClick={() => window.location.href = '/login'}>
-              Log In
-            </Button>
+              {tText("Log In")}</Button>
           </div>
         </div>
       </Card>
@@ -92,15 +93,15 @@ const ChatWindow = ({ onClose }: ChatWindowProps) => {
             <MessageCircle className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-semibold">Live Chat</h3>
+            <h3 className="font-semibold">{tText("Live Chat")}</h3>
             <p className="text-xs opacity-90">
-              {conversation?.agent_id ? 'Agent connected' : 'Waiting for agent...'}
+              {conversation?.agent_id ? tText("Agent connected") : tText("Waiting for agent...")}
             </p>
           </div>
         </div>
         <button
           onClick={handleClose}
-          aria-label="Close live chat window"
+          aria-label={tText("Close live chat window")}
           className="hover:bg-white/20 rounded-full p-2 transition-colors"
         >
           <X className="w-5 h-5" />
@@ -112,7 +113,7 @@ const ChatWindow = ({ onClose }: ChatWindowProps) => {
         {isLoading ? (
           <div className="flex items-center justify-center h-full">
             <div className="text-center text-muted-foreground">
-              <div className="animate-pulse mb-2">Starting chat...</div>
+              <div className="animate-pulse mb-2">{tText("Starting chat...")}</div>
             </div>
           </div>
         ) : (
@@ -163,7 +164,7 @@ const ChatWindow = ({ onClose }: ChatWindowProps) => {
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyPress={handleKeyPress}
-            placeholder="Type your message..."
+            placeholder={tText("Type your message...")}
             disabled={!conversation || isSending}
             className="flex-1"
           />
@@ -172,14 +173,13 @@ const ChatWindow = ({ onClose }: ChatWindowProps) => {
             disabled={!conversation || isSending || !inputValue.trim()}
             className="bg-support-sky hover:bg-support-sky/90"
             size="icon"
-            aria-label="Send message"
+            aria-label={tText("Send message")}
           >
             <Send className="w-4 h-4" />
           </Button>
         </div>
         <p className="text-xs text-muted-foreground mt-2">
-          Press Enter to send, Shift + Enter for new line
-        </p>
+          {tText("Press Enter to send, Shift + Enter for new line")}</p>
       </div>
     </Card>
   );

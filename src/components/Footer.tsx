@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { Link } from "react-router-dom";
 import { Facebook, Twitter, Instagram, Youtube, Linkedin } from "lucide-react";
 import TrustPartners from "./TrustPartners";
@@ -10,6 +11,7 @@ const Pinterest = ({ className }: { className?: string }) => (
 );
 
 const Footer = () => {
+  const { tText } = useLanguage();
   const footerSections = [
     {
       title: "Quick Links",
@@ -97,20 +99,20 @@ const Footer = () => {
           {/* Footer Grid - 5 Columns */}
           <nav
             className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-6 md:gap-8 mb-8 md:mb-10"
-            aria-label="Footer navigation"
+            aria-label={tText("Footer navigation")}
           >
             {footerSections.map((section) => (
               <div key={section.title}>
-                <h4 className="font-bold text-white text-xs uppercase tracking-wider mb-3">{section.title}</h4>
+                <h4 className="font-bold text-white text-xs uppercase tracking-wider mb-3">{tText(section.title)}</h4>
                 <ul className="space-y-1.5" role="list">
                   {section.links.map((link) => (
                     <li key={link.href + link.label}>
                       <Link
                         to={link.href}
                         className="text-sky-200/70 hover:text-white hover:underline transition-colors text-xs focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-1 focus:ring-offset-[#0a1a3c] rounded inline-block"
-                        title={link.label}
+                        title={tText(link.label)}
                       >
-                        {link.label}
+                        {tText(link.label)}
                       </Link>
                     </li>
                   ))}
@@ -121,8 +123,8 @@ const Footer = () => {
 
           {/* Social Media Row */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 mb-6 pb-6 border-b border-white/10">
-            <span className="text-xs text-white/60 font-medium">Follow us</span>
-            <div className="flex gap-2.5" role="list" aria-label="Social media links">
+            <span className="text-xs text-white/60 font-medium">{tText("Follow us")}</span>
+            <div className="flex gap-2.5" role="list" aria-label={tText("Social media links")}>
               {socialLinks.map((social) => (
                 <a
                   key={social.label}
@@ -130,8 +132,8 @@ const Footer = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-8 h-8 md:w-[38px] md:h-[38px] rounded-full bg-white/10 hover:bg-primary flex items-center justify-center transition-all duration-200 hover:scale-110 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-1 focus:ring-offset-[#0a1a3c]"
-                  aria-label={social.label}
-                  title={social.label}
+                  aria-label={tText(social.label)}
+                  title={tText(social.label)}
                   role="listitem"
                 >
                   <social.icon className="w-4 h-4" aria-hidden="true" />
@@ -143,9 +145,7 @@ const Footer = () => {
           {/* Company Info & Copyright */}
           <div className="flex flex-col gap-4 mb-6 pb-6 border-b border-white/10">
             <p className="text-xs text-sky-200/80 max-w-2xl leading-relaxed">
-              Tripile is a US-based online travel agency serving travelers in all 50 states. Compare flights, hotels,
-              and car rentals with transparent pricing, a Price Match Guarantee, and 24/7 customer support.
-            </p>
+              {tText("Tripile is a US-based online travel agency serving travelers in all 50 states. Compare flights, hotels, and car rentals with transparent pricing, a Price Match Guarantee, and 24/7 customer support.")}</p>
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-1 sm:gap-3 text-xs text-white/50">
               <span className="font-semibold text-white/70">Trivoya Ventures LLC</span>
               <span className="hidden sm:inline" aria-hidden="true">
@@ -176,31 +176,28 @@ const Footer = () => {
 
           {/* Copyright & Legal Links */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
-            <p className="text-xs text-white/50">© {new Date().getFullYear()} Tripile. All rights reserved.</p>
+            <p className="text-xs text-white/50">© {new Date().getFullYear()} {tText(" Tripile. All rights reserved.")}</p>
             <div className="flex items-center gap-3 text-xs text-white/50">
               <Link
                 to="/privacy"
                 className="hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-sky-400 rounded"
-                title="Privacy Policy"
+                title={tText("Privacy Policy")}
               >
-                Privacy
-              </Link>
+                {tText("Privacy")}</Link>
               <span aria-hidden="true">|</span>
               <Link
                 to="/terms"
                 className="hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-sky-400 rounded"
                 title="Terms and Conditions"
               >
-                Terms
-              </Link>
+                {tText("Terms")}</Link>
               <span aria-hidden="true">|</span>
               <Link
                 to="/support"
                 className="hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-sky-400 rounded"
-                title="Customer Support"
+                title={tText("Customer Support")}
               >
-                Support
-              </Link>
+                {tText("Support")}</Link>
             </div>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import Header from "@/components/Header";
@@ -42,6 +43,7 @@ const duffelCabin = (travelClass?: string): CabinClass =>
   CABIN_MAP[(travelClass || "ECONOMY").toUpperCase().replace(/\s+/g, "_")] || "economy";
 
 const SearchResults = () => {
+  const { tText } = useLanguage();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const type = searchParams.get("type") || "flights";
@@ -164,7 +166,7 @@ const SearchResults = () => {
 
         // Validate required parameters
         if (!originLocationCode || !destinationLocationCode || !departureDate) {
-          toast.error("Missing required search parameters. Please start a new search.");
+          toast.error(tText("Missing required search parameters. Please start a new search."));
           setResults([]);
           setLoading(false);
           return;
@@ -225,7 +227,7 @@ const SearchResults = () => {
 
         // Validate required parameters
         if (!cityCode || !checkInDate || !checkOutDate) {
-          toast.error("Missing required search parameters. Please start a new search.");
+          toast.error(tText("Missing required search parameters. Please start a new search."));
           setResults([]);
           setLoading(false);
           return;
@@ -249,7 +251,7 @@ const SearchResults = () => {
 
         // Validate required parameters
         if (!pickUpLocationCode || !pickUpDate || !dropOffDate) {
-          toast.error("Missing required search parameters. Please start a new search.");
+          toast.error(tText("Missing required search parameters. Please start a new search."));
           setResults([]);
           setLoading(false);
           return;
@@ -391,8 +393,7 @@ const SearchResults = () => {
             <RestrictedDestinationNotice destination={restrictedSearchMatch} />
             <div className="mt-6 text-center">
               <Button onClick={() => (window.location.href = "/")} size="lg">
-                Start a New Search
-              </Button>
+                {tText("Start a New Search")}</Button>
             </div>
           </div>
         </main>
@@ -409,22 +410,21 @@ const SearchResults = () => {
         <div className="container mx-auto px-4 max-w-7xl">
           <div className="mb-8">
             <div className="flex flex-wrap items-center gap-3 mb-2">
-              <h1 className="font-display text-4xl font-bold capitalize text-foreground">{type} Search Results</h1>
+              <h1 className="font-display text-4xl font-bold capitalize text-foreground">{type} {tText(" Search Results")}</h1>
               <Badge variant="outline" className="flex items-center gap-1.5 border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 text-xs font-semibold px-3 py-1">
                 <Shield className="w-3.5 h-3.5" />
-                Price Match Guarantee
-              </Badge>
+                {tText("Price Match Guarantee")}</Badge>
             </div>
             <p className="text-muted-foreground">
               {loading
                 ? loadingMore
-                  ? "Loading additional results..."
+                  ? tText("Loading additional results...")
                   : type === "flights"
-                    ? "Searching flights..."
-                    : "Finding the best available price for you..."
+                    ? tText("Searching flights...")
+                    : tText("Finding the best available price for you...")
                 : type === "flights" && timeFilter !== "all"
-                  ? `Showing ${flightCount} of ${totalFlightCount} result(s)`
-                  : `Found ${totalCount} result(s)`}
+                  ? tText("Showing {count} of {total} results", { count: flightCount, total: totalFlightCount })
+                  : tText("Found {count} results", { count: totalCount })}
             </p>
           </div>
 
@@ -436,11 +436,10 @@ const SearchResults = () => {
                   <div className="animate-spin h-5 w-5 border-2 border-amber-500 border-t-transparent rounded-full" />
                   <div>
                     <p className="font-medium text-amber-900 dark:text-amber-100">
-                      Retrying... attempt {retryState.currentAttempt} of {retryState.maxAttempts}
+                      Retrying... attempt {retryState.currentAttempt} {tText(" of ")}{retryState.maxAttempts}
                     </p>
                     <p className="text-sm text-amber-700 dark:text-amber-300">
-                      High demand detected. Please wait while we try again.
-                    </p>
+                      {tText("High demand detected. Please wait while we try again.")}</p>
                   </div>
                 </div>
               )}
@@ -462,17 +461,16 @@ const SearchResults = () => {
             <Card className="bg-card border-border">
               <CardContent className="py-12 text-center">
                 <div className="max-w-lg mx-auto">
-                  <p className="text-lg font-semibold mb-2">No results found</p>
+                  <p className="text-lg font-semibold mb-2">{tText("No results found")}</p>
                   <p className="text-muted-foreground mb-4">
                     {type === "flights"
-                      ? "No flights available for this route and dates. Try different dates or check nearby airports."
+                      ? tText("No flights available for this route and dates. Try different dates or check nearby airports.")
                       : type === "hotels"
-                        ? "No hotels found for the selected city and dates. Try different dates or locations."
-                        : "No vehicles found for the selected location and dates. Try different dates or locations."}
+                        ? tText("No hotels found for the selected city and dates. Try different dates or locations.")
+                        : tText("No vehicles found for the selected location and dates. Try different dates or locations.")}
                    </p>
                   <Button onClick={() => (window.location.href = "/")} size="lg">
-                    Start a New Search
-                  </Button>
+                    {tText("Start a New Search")}</Button>
                 </div>
               </CardContent>
             </Card>
@@ -484,7 +482,7 @@ const SearchResults = () => {
               {flightCount === 0 && type === "flights" ? (
                 <Card className="bg-card border-border">
                   <CardContent className="py-8 text-center">
-                    <p className="text-muted-foreground">No flights for this time slot. Try a different time preference.</p>
+                    <p className="text-muted-foreground">{tText("No flights for this time slot. Try a different time preference.")}</p>
                   </CardContent>
                 </Card>
               ) : (
@@ -501,8 +499,7 @@ const SearchResults = () => {
                     ))}
                     {visibleCount < filteredDuffelOffers.length && (
                       <p className="text-sm text-muted-foreground text-center py-2">
-                        Loading additional results…
-                      </p>
+                        {tText("Loading additional results…")}</p>
                     )}
                   </div>
                 )}

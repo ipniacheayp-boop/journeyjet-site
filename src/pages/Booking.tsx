@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { useParams, useNavigate } from "react-router-dom";
 import { useState, useEffect, useRef } from "react";
 import Header from "@/components/Header";
@@ -53,6 +54,7 @@ interface BookingProps {
 }
 
 const Booking = ({ embeddedHotel }: BookingProps = {}) => {
+  const { tText } = useLanguage();
   const { id } = useParams();
   const bookingType = embeddedHotel ? "hotels" : id;
   const navigate = useNavigate();
@@ -283,12 +285,12 @@ const Booking = ({ embeddedHotel }: BookingProps = {}) => {
         const missingDocs =
           isFlightBooking && (!p.passportNumber || !p.passportExpiry || !p.passportCountry);
         if (missingCore || missingDocs) {
-          toast.error("Please fill in all required passenger fields");
+          toast.error(tText("Please fill in all required passenger fields"));
           return false;
         }
       }
       if (!contact.email || !contact.phone) {
-        toast.error("Please provide contact email and phone");
+        toast.error(tText("Please provide contact email and phone"));
         return false;
       }
       const phoneDigits = contact.phone.replace(/\D/g, "");
@@ -357,11 +359,11 @@ const Booking = ({ embeddedHotel }: BookingProps = {}) => {
   const handleSubmit = async () => {
     if (!validateStep(2)) return;
     if (!acceptedTerms) {
-      toast.error("You must accept the Terms & Conditions to continue");
+      toast.error(tText("You must accept the Terms & Conditions to continue"));
       return;
     }
     if (!offer) {
-      toast.error("No offer selected");
+      toast.error(tText("No offer selected"));
       return;
     }
 
@@ -510,7 +512,7 @@ const Booking = ({ embeddedHotel }: BookingProps = {}) => {
         } : null,
       }));
 
-      toast.success("Booking created! Complete payment below.");
+      toast.success(tText("Booking created! Complete payment below."));
     } catch (err: any) {
       toast.error(err.message || "Failed to create booking");
       clientRequestIdRef.current = generateClientRequestId();
@@ -559,20 +561,20 @@ const Booking = ({ embeddedHotel }: BookingProps = {}) => {
     setShowPriceChangeModal(false);
     clearPriceChange();
     setPendingPriceChangeOffer(null);
-    toast.info("Booking cancelled. You can search for new options.");
+    toast.info(tText("Booking cancelled. You can search for new options."));
   };
 
   if (!offer) {
-    if (embeddedHotel) return <p role="status" className="text-muted-foreground">Loading hotel payment…</p>;
+    if (embeddedHotel) return <p role="status" className="text-muted-foreground">{tText("Loading hotel payment…")}</p>;
     return (
       <div className="min-h-screen flex flex-col">
         <Header />
         <main className="flex-1 pt-24 pb-16 flex items-center justify-center">
           <Card>
             <CardContent className="py-12">
-              <p className="text-center text-muted-foreground">No offer selected. Please search and select an offer first.</p>
+              <p className="text-center text-muted-foreground">{tText("No offer selected. Please search and select an offer first.")}</p>
               <div className="mt-4 text-center">
-                <Button onClick={() => navigate("/")}>Go to Search</Button>
+                <Button onClick={() => navigate("/")}>{tText("Go to Search")}</Button>
               </div>
             </CardContent>
           </Card>
@@ -605,7 +607,7 @@ const Booking = ({ embeddedHotel }: BookingProps = {}) => {
 
       <main className={embeddedHotel ? "bg-background" : "flex-1 pt-24 pb-16 bg-background"}>
         <div className="container mx-auto px-4 max-w-5xl">
-          {embeddedHotel ? <h2 className="text-xl font-semibold mb-6">Hotel charges</h2> : <h1 className="font-display text-3xl font-bold mb-6 text-foreground mt-4">Complete Your Booking</h1>}
+          {embeddedHotel ? <h2 className="text-xl font-semibold mb-6">{tText("Hotel charges")}</h2> : <h1 className="font-display text-3xl font-bold mb-6 text-foreground mt-4">{tText("Complete Your Booking")}</h1>}
 
           {/* Stepper */}
           {!embeddedHotel && <BookingStepper currentStep={displayStep} steps={stepLabels} />}
@@ -625,7 +627,7 @@ const Booking = ({ embeddedHotel }: BookingProps = {}) => {
                   )}
                   <div className="flex justify-end">
                     <Button onClick={goNext} size="lg" className="gap-2">
-                      Continue <ArrowRight className="w-4 h-4" />
+                      {tText("Continue ")}<ArrowRight className="w-4 h-4" />
                     </Button>
                   </div>
                 </>
@@ -663,10 +665,9 @@ const Booking = ({ embeddedHotel }: BookingProps = {}) => {
                   />
                   <div className="flex justify-between">
                     <Button variant="outline" onClick={goBack} className="gap-2">
-                      <ArrowLeft className="w-4 h-4" /> Back
-                    </Button>
+                      <ArrowLeft className="w-4 h-4" /> {tText(" Back")}</Button>
                     <Button onClick={goNext} size="lg" className="gap-2">
-                      Continue to Coupons <ArrowRight className="w-4 h-4" />
+                      {tText("Continue to Coupons ")}<ArrowRight className="w-4 h-4" />
                     </Button>
                   </div>
                 </>
@@ -685,10 +686,9 @@ const Booking = ({ embeddedHotel }: BookingProps = {}) => {
                   />
                   <div className="flex justify-between">
                     <Button variant="outline" onClick={goBack} className="gap-2">
-                      <ArrowLeft className="w-4 h-4" /> Back
-                    </Button>
+                      <ArrowLeft className="w-4 h-4" /> {tText(" Back")}</Button>
                     <Button onClick={goNext} size="lg" className="gap-2">
-                      Continue to Payment <ArrowRight className="w-4 h-4" />
+                      {tText("Continue to Payment ")}<ArrowRight className="w-4 h-4" />
                     </Button>
                   </div>
                 </>
@@ -715,8 +715,7 @@ const Booking = ({ embeddedHotel }: BookingProps = {}) => {
                     </p>
                     <div className="flex justify-start pt-2">
                       <Button variant="outline" onClick={goBack} className="gap-2">
-                        <ArrowLeft className="w-4 h-4" /> Back
-                      </Button>
+                        <ArrowLeft className="w-4 h-4" /> {tText(" Back")}</Button>
                     </div>
                   </div>
                 </div>
@@ -727,7 +726,7 @@ const Booking = ({ embeddedHotel }: BookingProps = {}) => {
                   {/* Booking Summary */}
                   <Card className="bg-card border-border">
                     <CardContent className="p-6 space-y-4">
-                      <h2 className="text-xl font-semibold text-foreground">Booking Summary</h2>
+                      <h2 className="text-xl font-semibold text-foreground">{tText("Booking Summary")}</h2>
 
                       {/* Flight summary — only for flight bookings */}
                       {bookingType === "flights" && (
@@ -737,7 +736,7 @@ const Booking = ({ embeddedHotel }: BookingProps = {}) => {
                             {offer.itineraries?.[0]?.segments?.slice(-1)[0]?.arrival?.iataCode}
                           </p>
                           <p className="text-muted-foreground">
-                            {passengers.length} Passenger{passengers.length > 1 ? "s" : ""} •{" "}
+                            {passengers.length} {tText(" Passenger")}{passengers.length > 1 ? "s" : ""} •{" "}
                             {passengers[0].firstName} {passengers[0].lastName}
                             {passengers.length > 1 && ` + ${passengers.length - 1} more`}
                           </p>
@@ -775,7 +774,7 @@ const Booking = ({ embeddedHotel }: BookingProps = {}) => {
                             🏨 {hotelUpsellOffer.hotel?.name || "Hotel"} — {destinationCode}
                           </p>
                           <p className="text-muted-foreground">
-                            {hotelUpsellData?.checkInDate} → {hotelUpsellData?.checkOutDate} • {hotelUpsellData?.rooms} Room{(hotelUpsellData?.rooms || 1) > 1 ? "s" : ""}
+                            {hotelUpsellData?.checkInDate} → {hotelUpsellData?.checkOutDate} • {hotelUpsellData?.rooms} {tText(" Room")}{(hotelUpsellData?.rooms || 1) > 1 ? "s" : ""}
                           </p>
                           <p className="font-medium text-primary">
                             Hotel: {formatCurrency(hotelUpsellPrice, hotelUpsellCurrency)}
@@ -788,26 +787,26 @@ const Booking = ({ embeddedHotel }: BookingProps = {}) => {
                         {flightSubtotal > 0 && (
                           <div className="flex justify-between">
                             <span className="text-muted-foreground">
-                              Flight Subtotal {passengerMultiplier > 1 && `(${passengerMultiplier}x)`}
+                              {tText("Flight Subtotal ")}{passengerMultiplier > 1 && `(${passengerMultiplier}x)`}
                             </span>
                             <span className="text-foreground">{formatCurrency(flightSubtotal, currency)}</span>
                           </div>
                         )}
                         {hotelSubtotal > 0 && (
                           <div className="flex justify-between">
-                            <span className="text-muted-foreground">Hotel Subtotal</span>
+                            <span className="text-muted-foreground">{tText("Hotel Subtotal")}</span>
                             <span className="text-foreground">{formatCurrency(hotelSubtotal, currency)}</span>
                           </div>
                         )}
                         {carSubtotal > 0 && (
                           <div className="flex justify-between">
-                            <span className="text-muted-foreground">Car Subtotal</span>
+                            <span className="text-muted-foreground">{tText("Car Subtotal")}</span>
                             <span className="text-foreground">{formatCurrency(carSubtotal, currency)}</span>
                           </div>
                         )}
                         {bookingType === "flights" && taxes > 0 && (
                           <div className="flex justify-between">
-                            <span className="text-muted-foreground">Taxes & Fees (included)</span>
+                            <span className="text-muted-foreground">{tText("Taxes & Fees (included)")}</span>
                             <span className="text-foreground">
                               {formatCurrency(taxes * passengerMultiplier, currency)}
                             </span>
@@ -906,8 +905,7 @@ const Booking = ({ embeddedHotel }: BookingProps = {}) => {
                       <label htmlFor="terms" className="text-sm font-medium leading-none">
                         I agree to the{" "}
                         <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
-                          Terms & Conditions
-                        </a>
+                          {tText("Terms & Conditions")}</a>
                       </label>
                       <p className="text-xs text-muted-foreground">
                         You must accept the Terms & Conditions before booking.
@@ -940,8 +938,7 @@ const Booking = ({ embeddedHotel }: BookingProps = {}) => {
                       )}
                       <div className="flex justify-between items-center">
                         <Button variant="outline" onClick={() => embeddedHotel ? moveToStep(2) : goBack()} className="gap-2">
-                          <ArrowLeft className="w-4 h-4" /> Back
-                        </Button>
+                          <ArrowLeft className="w-4 h-4" /> {tText(" Back")}</Button>
                         <Button
                           size="lg"
                           onClick={handleSubmit}

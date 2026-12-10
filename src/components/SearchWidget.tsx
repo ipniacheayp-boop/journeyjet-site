@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Calendar, MapPin, Users, Search, Plane, Hotel, Car, Ship } from "lucide-react";
@@ -37,6 +38,7 @@ interface SearchWidgetProps {
 }
 
 const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId }: SearchWidgetProps) => {
+  const { tText } = useLanguage();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [searchType, setSearchType] = useState(defaultTab);
@@ -106,7 +108,7 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
   const renderError = (field: string) =>
     errors[field] ? (
       <p id={`${fieldIds[field]}-error`} className="text-xs text-destructive">
-        {errors[field]}
+        {tText(errors[field])}
       </p>
     ) : null;
 
@@ -162,7 +164,7 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
   const handleFlightSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (validateFlightForm()) {
-      toast.success("Searching for flights...");
+      toast.success(tText("Searching for flights..."));
       const origin = (flightOriginCode || flightOrigin).trim().toUpperCase();
       const destination = (flightDestinationCode || flightDestination).trim().toUpperCase();
       const params = new URLSearchParams({
@@ -180,14 +182,14 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
       });
       navigate(`/search-results?${params.toString()}`);
     } else {
-      toast.error("Please fix the errors in the form");
+      toast.error(tText("Please fix the errors in the form"));
     }
   };
 
   const handleHotelSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (validateHotelForm()) {
-      toast.success("Searching for hotels...");
+      toast.success(tText("Searching for hotels..."));
       const params = new URLSearchParams({
         type: "hotels",
         cityCode: cityCode,
@@ -199,14 +201,14 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
       });
       navigate(`/search-results?${params.toString()}`);
     } else {
-      toast.error("Please fix the errors in the form");
+      toast.error(tText("Please fix the errors in the form"));
     }
   };
 
   const handleCarSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (validateCarForm()) {
-      toast.success("Searching for cars...");
+      toast.success(tText("Searching for cars..."));
       const pickUp = (pickUpLocationCode || pickUpLocation).trim().toUpperCase();
       const params = new URLSearchParams({
         type: "cars",
@@ -218,13 +220,13 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
       });
       navigate(`/search-results?${params.toString()}`);
     } else {
-      toast.error("Please fix the errors in the form");
+      toast.error(tText("Please fix the errors in the form"));
     }
   };
 
   const handleCruiseSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    toast.info("Cruise search coming soon! Check our deals page for cruise offers.");
+    toast.info(tText("Cruise search coming soon! Check our deals page for cruise offers."));
     navigate("/deals");
   };
 
@@ -278,28 +280,28 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
             className="search-tab-trigger search-tab-flights flex items-center gap-2 rounded-lg h-10 text-sm font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm text-muted-foreground"
           >
             <Plane className="tab-icon w-4 h-4" />
-            <span className="hidden sm:inline">Flights</span>
+            <span className="hidden sm:inline">{tText("Flights")}</span>
           </TabsTrigger>
           <TabsTrigger
             value="hotels"
             className="search-tab-trigger search-tab-hotels flex items-center gap-2 rounded-lg h-10 text-sm font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm text-muted-foreground"
           >
             <Hotel className="tab-icon w-4 h-4" />
-            <span className="hidden sm:inline">Hotels</span>
+            <span className="hidden sm:inline">{tText("Hotels")}</span>
           </TabsTrigger>
           <TabsTrigger
             value="cars"
             className="search-tab-trigger search-tab-cars flex items-center gap-2 rounded-lg h-10 text-sm font-semibold data-[state=active]:bg-emerald-600 data-[state=active]:text-white data-[state=active]:shadow-sm data-[state=active]:shadow-emerald-500/30 text-muted-foreground"
           >
             <Car className="car-tab-icon w-4 h-4" />
-            <span className="hidden sm:inline">Cars</span>
+            <span className="hidden sm:inline">{tText("Cars")}</span>
           </TabsTrigger>
           <TabsTrigger
             value="cruise"
             className="search-tab-trigger search-tab-cruise flex items-center gap-2 rounded-lg h-10 text-sm font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm text-muted-foreground"
           >
             <Ship className="tab-icon w-4 h-4" />
-            <span className="hidden sm:inline">Cruise</span>
+            <span className="hidden sm:inline">{tText("Cruise")}</span>
           </TabsTrigger>
         </TabsList>
 
@@ -310,18 +312,16 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
             <div className="flex items-center space-x-2">
               <RadioGroupItem value="round-trip" id="round-trip" className="h-4 w-4" />
               <Label htmlFor="round-trip" className="cursor-pointer text-sm font-medium">
-                Round Trip
-              </Label>
+                {tText("Round Trip")}</Label>
             </div>
             <div className="flex items-center space-x-2">
               <RadioGroupItem value="one-way" id="one-way" className="h-4 w-4" />
               <Label htmlFor="one-way" className="cursor-pointer text-sm font-medium">
-                One Way
-              </Label>
+                {tText("One Way")}</Label>
             </div>
           </RadioGroup>
 
-          <form onSubmit={handleFlightSearch} noValidate aria-label="Flight search" className="space-y-3">
+          <form onSubmit={handleFlightSearch} noValidate aria-label={tText("Flight search")} className="space-y-3">
             {/* Row 1: Origin / Destination / Dates */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
               <div className="space-y-1.5">
@@ -329,8 +329,7 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
                   htmlFor="flight-origin"
                   className="text-xs font-semibold text-muted-foreground uppercase tracking-wide"
                 >
-                  From
-                </Label>
+                  {tText("From")}</Label>
                 <AirportDropdown
                   value={flightOrigin}
                   onChange={(value, iataCode) => {
@@ -340,9 +339,9 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
                   }}
                   id="flight-origin"
                   required
-                  listLabel="Departure airport suggestions"
+                  listLabel={tText("Departure airport suggestions")}
                   {...errorProps("origin")}
-                  placeholder="City or airport"
+                  placeholder={tText("City or airport")}
                   className={`pl-10 px-2 py-1 rounded-lg border border-input bg-background text-foreground h-11 ${errors.origin ? "border-destructive" : ""}`}
                 />
                 {renderError("origin")}
@@ -353,8 +352,7 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
                   htmlFor="flight-destination"
                   className="text-xs font-semibold text-muted-foreground uppercase tracking-wide"
                 >
-                  To
-                </Label>
+                  {tText("To")}</Label>
                 <AirportDropdown
                   value={flightDestination}
                   onChange={(value, iataCode) => {
@@ -364,9 +362,9 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
                   }}
                   id="flight-destination"
                   required
-                  listLabel="Destination airport suggestions"
+                  listLabel={tText("Destination airport suggestions")}
                   {...errorProps("destination")}
-                  placeholder="City or airport"
+                  placeholder={tText("City or airport")}
                   className={`pl-10 px-2 py-1 rounded-lg border border-input bg-background text-foreground h-11 ${errors.destination ? "border-destructive" : ""}`}
                 />
                 {renderError("destination")}
@@ -377,8 +375,7 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
                   htmlFor="depart-date"
                   className="text-xs font-semibold text-muted-foreground uppercase tracking-wide"
                 >
-                  Depart
-                </Label>
+                  {tText("Depart")}</Label>
                 <div className="relative">
                   <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
                   <Input
@@ -405,8 +402,7 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
                     htmlFor="return-date"
                     className="text-xs font-semibold text-muted-foreground uppercase tracking-wide"
                   >
-                    Return
-                  </Label>
+                    {tText("Return")}</Label>
                   <div className="relative">
                     <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
                     <Input
@@ -437,8 +433,7 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
                   htmlFor="passengers"
                   className="text-xs font-semibold text-muted-foreground uppercase tracking-wide"
                 >
-                  Adults
-                </Label>
+                  {tText("Adults")}</Label>
                 <div className="relative">
                   <Users className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <select
@@ -446,11 +441,11 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
                     value={passengers}
                     onChange={(e) => setPassengers(e.target.value)}
                     className="w-full pl-10 pr-4 h-11 rounded-lg border border-input bg-background text-foreground text-sm"
-                    aria-label="Number of adults"
+                    aria-label={tText("Number of adults")}
                   >
                     {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
                       <option key={n} value={n}>
-                        {n} {n === 1 ? "Adult" : "Adults"}
+                        {n} {n === 1 ? tText("Adult") : tText("Adults")}
                       </option>
                     ))}
                   </select>
@@ -462,18 +457,17 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
                   htmlFor="children"
                   className="text-xs font-semibold text-muted-foreground uppercase tracking-wide"
                 >
-                  Children
-                </Label>
+                  {tText("Children")}</Label>
                 <select
                   id="children"
                   value={childrenCount}
                   onChange={(e) => setChildrenCount(e.target.value)}
                   className="w-full px-3 pr-4 h-11 rounded-lg border border-input bg-background text-foreground text-sm"
-                  aria-label="Number of children (2-11 years)"
+                  aria-label={tText("Number of children (2-11 years)")}
                 >
                   {[0, 1, 2, 3, 4, 5, 6].map((n) => (
                     <option key={n} value={n}>
-                      {n} {n === 1 ? "Child" : "Children"}
+                      {n} {n === 1 ? tText("Child") : tText("Children")}
                     </option>
                   ))}
                 </select>
@@ -484,18 +478,17 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
                   htmlFor="infants"
                   className="text-xs font-semibold text-muted-foreground uppercase tracking-wide"
                 >
-                  Infants
-                </Label>
+                  {tText("Infants")}</Label>
                 <select
                   id="infants"
                   value={infantsCount}
                   onChange={(e) => setInfantsCount(e.target.value)}
                   className="w-full px-3 pr-4 h-11 rounded-lg border border-input bg-background text-foreground text-sm"
-                  aria-label="Number of infants (under 2 years)"
+                  aria-label={tText("Number of infants (under 2 years)")}
                 >
                   {[0, 1, 2, 3, 4].map((n) => (
                     <option key={n} value={n}>
-                      {n} {n === 1 ? "Infant" : "Infants"}
+                      {n} {n === 1 ? tText("Infant") : tText("Infants")}
                     </option>
                   ))}
                 </select>
@@ -507,19 +500,18 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
                   htmlFor="cabin-class"
                   className="text-xs font-semibold text-muted-foreground uppercase tracking-wide"
                 >
-                  Cabin Class
-                </Label>
+                  {tText("Cabin Class")}</Label>
                 <select
                   id="cabin-class"
                   value={cabinClass}
                   onChange={(e) => setCabinClass(e.target.value)}
                   className="w-full px-3 pr-4 h-11 rounded-lg border border-input bg-background text-sm"
-                  aria-label="Cabin class"
+                  aria-label={tText("Cabin class")}
                 >
-                  <option value="ECONOMY">Economy</option>
-                  <option value="PREMIUM_ECONOMY">Premium Economy</option>
-                  <option value="BUSINESS">Business</option>
-                  <option value="FIRST">First Class</option>
+                  <option value="ECONOMY">{tText("Economy")}</option>
+                  <option value="PREMIUM_ECONOMY">{tText("Premium Economy")}</option>
+                  <option value="BUSINESS">{tText("Business")}</option>
+                  <option value="FIRST">{tText("First Class")}</option>
                 </select>
               </div>
 
@@ -529,23 +521,21 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
                 className="h-12 w-full gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-xl shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 hover:-translate-y-0.5 transition-all text-[15px]"
               >
                 <Search className="w-4 h-4" />
-                Search Flights
-              </Button>
+                {tText("Search Flights")}</Button>
             </div>
           </form>
         </TabsContent>
 
         {/* ── HOTELS TAB ── */}
         <TabsContent value="hotels" className="space-y-4">
-          <form onSubmit={handleHotelSearch} noValidate aria-label="Hotel search" className="space-y-3">
+          <form onSubmit={handleHotelSearch} noValidate aria-label={tText("Hotel search")} className="space-y-3">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
               <div className="space-y-1.5">
                 <Label
                   htmlFor="city-code"
                   className="text-xs font-semibold text-muted-foreground uppercase tracking-wide"
                 >
-                  City
-                </Label>
+                  {tText("City")}</Label>
                 <PlacesLocationInput
                   id="city-code"
                   value={cityCode}
@@ -555,7 +545,7 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
                   }}
                   required
                   aria-describedby={errors.cityCode ? "city-code-error" : undefined}
-                  placeholder="City, region, or country"
+                  placeholder={tText("City, region, or country")}
                   className={`w-full pl-10 pr-3 bg-background text-foreground rounded-lg border border-input h-11 text-sm ${errors.cityCode ? "border-destructive" : ""}`}
                   aria-invalid={!!errors.cityCode}
                 />
@@ -566,8 +556,7 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
                   htmlFor="check-in"
                   className="text-xs font-semibold text-muted-foreground uppercase tracking-wide"
                 >
-                  Check-in
-                </Label>
+                  {tText("Check-in")}</Label>
                 <div className="relative">
                   <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
                   <Input
@@ -592,8 +581,7 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
                   htmlFor="check-out"
                   className="text-xs font-semibold text-muted-foreground uppercase tracking-wide"
                 >
-                  Check-out
-                </Label>
+                  {tText("Check-out")}</Label>
                 <div className="relative">
                   <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
                   <Input
@@ -617,20 +605,19 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
                   htmlFor="hotel-guests"
                   className="text-xs font-semibold text-muted-foreground uppercase tracking-wide"
                 >
-                  Guests
-                </Label>
+                  {tText("Guests")}</Label>
                 <div className="relative">
                   <Users className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <select
                     id="hotel-guests"
                     value={hotelGuests}
-                    aria-label="Number of guests"
+                    aria-label={tText("Number of guests")}
                     onChange={(e) => setHotelGuests(e.target.value)}
                     className="w-full pl-10 pr-4 h-11 rounded-lg border border-input bg-background text-foreground text-sm"
                   >
                     {[1, 2, 3, 4, 5, 6].map((n) => (
                       <option key={n} value={n}>
-                        {n} {n === 1 ? "Guest" : "Guests"}
+                        {n} {n === 1 ? tText("Guest") : tText("Guests")}
                       </option>
                     ))}
                   </select>
@@ -640,18 +627,17 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
               <div className="space-y-1.5">
                 <Label htmlFor="rooms" className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-                  Rooms
-                </Label>
+                  {tText("Rooms")}</Label>
                 <select
                   id="rooms"
                   value={rooms}
-                  aria-label="Number of rooms"
+                  aria-label={tText("Number of rooms")}
                   onChange={(e) => setRooms(e.target.value)}
                   className="w-full px-3 pr-4 h-11 rounded-lg border border-input bg-background text-sm"
                 >
                   {[1, 2, 3, 4, 5].map((n) => (
                     <option key={n} value={n}>
-                      {n} {n === 1 ? "Room" : "Rooms"}
+                      {n} {n === 1 ? tText("Room") : tText("Rooms")}
                     </option>
                   ))}
                 </select>
@@ -663,8 +649,7 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
                   className="h-12 w-full gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-xl shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 hover:-translate-y-0.5 transition-all text-[15px]"
                 >
                   <Search className="w-4 h-4" />
-                  Search Hotels
-                </Button>
+                  {tText("Search Hotels")}</Button>
               </div>
             </div>
           </form>
@@ -679,26 +664,24 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
                   htmlFor="pickup-location"
                   className="text-xs font-semibold text-muted-foreground uppercase tracking-wide"
                 >
-                  Pick-up Location
-                </Label>
+                  {tText("Pick-up Location")}</Label>
                 <AirportDropdown
                   value={pickUpLocation}
                   onChange={(value, iataCode) => {
                     setPickUpLocation(value);
                     setPickUpLocationCode(iataCode);
                   }}
-                  placeholder="Airport or City"
+                  placeholder={tText("Airport or City")}
                   className={`pl-10 bg-background text-foreground px-2 py-1 rounded-lg border border-input h-11 ${errors.pickUpLocation ? "border-destructive" : ""}`}
                 />
-                {errors.pickUpLocation && <p className="text-xs text-destructive">{errors.pickUpLocation}</p>}
+                {errors.pickUpLocation && <p className="text-xs text-destructive">{tText(errors.pickUpLocation)}</p>}
               </div>
               <div className="space-y-1.5">
                 <Label
                   htmlFor="pickup-date"
                   className="text-xs font-semibold text-muted-foreground uppercase tracking-wide"
                 >
-                  Pick-up Date
-                </Label>
+                  {tText("Pick-up Date")}</Label>
                 <div className="relative">
                   <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
                   <Input
@@ -710,15 +693,14 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
                     min={new Date().toISOString().split("T")[0]}
                   />
                 </div>
-                {errors.pickUpDate && <p className="text-xs text-destructive">{errors.pickUpDate}</p>}
+                {errors.pickUpDate && <p className="text-xs text-destructive">{tText(errors.pickUpDate)}</p>}
               </div>
               <div className="space-y-1.5">
                 <Label
                   htmlFor="dropoff-date"
                   className="text-xs font-semibold text-muted-foreground uppercase tracking-wide"
                 >
-                  Drop-off Date
-                </Label>
+                  {tText("Drop-off Date")}</Label>
                 <div className="relative">
                   <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
                   <Input
@@ -730,15 +712,14 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
                     min={pickUpDate || new Date().toISOString().split("T")[0]}
                   />
                 </div>
-                {errors.dropOffDate && <p className="text-xs text-destructive">{errors.dropOffDate}</p>}
+                {errors.dropOffDate && <p className="text-xs text-destructive">{tText(errors.dropOffDate)}</p>}
               </div>
               <div className="space-y-1.5">
                 <Label
                   htmlFor="driver-age"
                   className="text-xs font-semibold text-muted-foreground uppercase tracking-wide"
                 >
-                  Driver Age
-                </Label>
+                  {tText("Driver Age")}</Label>
                 <Input
                   id="driver-age"
                   type="number"
@@ -756,8 +737,7 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
               className="h-12 w-full gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-xl shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 hover:-translate-y-0.5 transition-all text-[15px]"
             >
               <Search className="w-4 h-4" />
-              Search Cars
-            </Button>
+              {tText("Search Cars")}</Button>
           </form>
         </TabsContent>
 
@@ -770,13 +750,12 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
                   htmlFor="cruise-origin"
                   className="text-xs font-semibold text-muted-foreground uppercase tracking-wide"
                 >
-                  Departure Port
-                </Label>
+                  {tText("Departure Port")}</Label>
                 <div className="relative">
                   <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <Input
                     id="cruise-origin"
-                    placeholder="Port City"
+                    placeholder={tText("Port City")}
                     value={cruiseOrigin}
                     onChange={(e) => setCruiseOrigin(e.target.value)}
                     className="pl-10 h-11 rounded-lg"
@@ -788,13 +767,12 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
                   htmlFor="cruise-destination"
                   className="text-xs font-semibold text-muted-foreground uppercase tracking-wide"
                 >
-                  Destination
-                </Label>
+                  {tText("Destination")}</Label>
                 <div className="relative">
                   <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <Input
                     id="cruise-destination"
-                    placeholder="Destination Region"
+                    placeholder={tText("Destination Region")}
                     value={cruiseDestination}
                     onChange={(e) => setCruiseDestination(e.target.value)}
                     className="pl-10 h-11 rounded-lg"
@@ -806,8 +784,7 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
                   htmlFor="cruise-date"
                   className="text-xs font-semibold text-muted-foreground uppercase tracking-wide"
                 >
-                  Departure Date
-                </Label>
+                  {tText("Departure Date")}</Label>
                 <div className="relative">
                   <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
                   <Input
@@ -825,8 +802,7 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
                   htmlFor="cruise-passengers"
                   className="text-xs font-semibold text-muted-foreground uppercase tracking-wide"
                 >
-                  Passengers
-                </Label>
+                  {tText("Passengers")}</Label>
                 <div className="relative">
                   <Users className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <select
@@ -834,11 +810,11 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
                     value={cruisePassengers}
                     onChange={(e) => setCruisePassengers(e.target.value)}
                     className="w-full pl-10 pr-4 h-11 rounded-lg border border-input bg-background text-foreground text-sm"
-                    aria-label="Number of passengers"
+                    aria-label={tText("Number of passengers")}
                   >
                     {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
                       <option key={n} value={n}>
-                        {n} {n === 1 ? "Passenger" : "Passengers"}
+                        {n} {n === 1 ? tText("Passenger") : tText("Passengers")}
                       </option>
                     ))}
                   </select>
@@ -851,8 +827,7 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
               className="h-12 w-full gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-xl shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 hover:-translate-y-0.5 transition-all text-[15px]"
             >
               <Search className="w-4 h-4" />
-              Search Cruises
-            </Button>
+              {tText("Search Cruises")}</Button>
           </form>
         </TabsContent>
       </Tabs>

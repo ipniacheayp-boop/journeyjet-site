@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import IntentGuideSection from "@/components/seo/IntentGuideSection";
 import { flightsHubGuide } from "@/data/flightIntentGuides";
 import { Helmet } from "react-helmet";
@@ -39,6 +40,7 @@ const HUB_CONFIG: Record<
 
 /** Unique long-form copy per hub (300+ words) for indexing — not duplicated across routes. */
 function HubSeoArticle({ tabKey }: { tabKey: "flights" | "hotels" | "cars" }) {
+  const { tText } = useLanguage();
   if (tabKey === "flights") {
     return (
       <article
@@ -46,8 +48,7 @@ function HubSeoArticle({ tabKey }: { tabKey: "flights" | "hotels" | "cars" }) {
         aria-labelledby="hub-flights-guide"
       >
         <h2 id="hub-flights-guide" className="text-foreground font-display text-xl md:text-2xl font-bold not-prose">
-          Book smarter flights on Tripile.com
-        </h2>
+          {tText("Book smarter flights on Tripile.com")}</h2>
         <p>
           Searching for airfare should feel straightforward—not like decoding a spreadsheet. Tripile’s flight hub is built
           for travelers who want to compare carriers, cabin classes, and schedules side by side, then move forward with
@@ -74,7 +75,7 @@ function HubSeoArticle({ tabKey }: { tabKey: "flights" | "hotels" | "cars" }) {
           <Link to="/hotels" className="text-primary font-medium hover:underline">
             hotel stays
           </Link>{" "}
-          and{" "}
+          {tText("and")}{" "}
           <Link to="/car-rentals" className="text-primary font-medium hover:underline">
             car rentals
           </Link>{" "}
@@ -97,8 +98,7 @@ function HubSeoArticle({ tabKey }: { tabKey: "flights" | "hotels" | "cars" }) {
         aria-labelledby="hub-hotels-guide"
       >
         <h2 id="hub-hotels-guide" className="text-foreground font-display text-xl md:text-2xl font-bold not-prose">
-          Find the right hotel—not just the cheapest nightly rate
-        </h2>
+          {tText("Find the right hotel—not just the cheapest nightly rate")}</h2>
         <p>
           Hotels are more than a place to sleep: they anchor your daily routine on the road. Tripile’s hotel hub helps
           you compare properties using the factors travelers actually care about—neighborhood, distance to meetings or
@@ -144,8 +144,7 @@ function HubSeoArticle({ tabKey }: { tabKey: "flights" | "hotels" | "cars" }) {
       aria-labelledby="hub-cars-guide"
     >
       <h2 id="hub-cars-guide" className="text-foreground font-display text-xl md:text-2xl font-bold not-prose">
-        Compare car rentals for airport pickups and road trips
-      </h2>
+        {tText("Compare car rentals for airport pickups and road trips")}</h2>
       <p>
         A rental car can be the most flexible part of your itinerary—if the pick-up and drop-off logistics are right.
         Tripile’s car rental hub helps you compare options across major brands while keeping dates, locations, and
@@ -163,7 +162,7 @@ function HubSeoArticle({ tabKey }: { tabKey: "flights" | "hotels" | "cars" }) {
         <Link to="/flights" className="text-primary font-medium hover:underline">
           flights
         </Link>{" "}
-        and{" "}
+        {tText("and")}{" "}
         <Link to="/hotels" className="text-primary font-medium hover:underline">
           hotels
         </Link>{" "}
@@ -191,6 +190,7 @@ function HubSeoArticle({ tabKey }: { tabKey: "flights" | "hotels" | "cars" }) {
  * Rendered as plain HTML anchors so every hotel landing page is reachable by crawlers.
  */
 function HotelHubDirectory() {
+  const { tText } = useLanguage();
   const hubs = hotelCountryHubs();
   const usHub = hubs.find((h) => h.countryCode === "US");
   const otherHubs = hubs.filter((h) => h !== usHub);
@@ -202,8 +202,7 @@ function HotelHubDirectory() {
         id="hotel-directory-heading"
         className="text-foreground font-display text-xl md:text-2xl font-bold mb-3"
       >
-        Browse hotel destinations
-      </h2>
+        {tText("Browse hotel destinations")}</h2>
       <p className="text-sm text-muted-foreground mb-6">
         Tripile covers {indexableHotelDestinations.length} hotel destinations. Start with a country or
         US state, then open a city to search live availability for your dates.
@@ -213,8 +212,7 @@ function HotelHubDirectory() {
         <div className="mb-8">
           <h3 className="text-sm font-semibold text-foreground mb-3">
             <Link to={usHub.path} className="hover:text-primary">
-              Hotels in the United States by state
-            </Link>
+              {tText("Hotels in the United States by state")}</Link>
           </h3>
           <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-1.5">
             {usHub.regions.map((r) => (
@@ -232,7 +230,7 @@ function HotelHubDirectory() {
       )}
 
       <div className="mb-8">
-        <h3 className="text-sm font-semibold text-foreground mb-3">Hotels by country</h3>
+        <h3 className="text-sm font-semibold text-foreground mb-3">{tText("Hotels by country")}</h3>
         <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-1.5">
           {otherHubs.map((h) => (
             <li key={h.slug}>
@@ -248,7 +246,7 @@ function HotelHubDirectory() {
       </div>
 
       <div>
-        <h3 className="text-sm font-semibold text-foreground mb-3">Popular hotel cities</h3>
+        <h3 className="text-sm font-semibold text-foreground mb-3">{tText("Popular hotel cities")}</h3>
         <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-1.5">
           {featuredCities.map((d) => (
             <li key={d.slug}>
@@ -257,14 +255,13 @@ function HotelHubDirectory() {
                 className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary transition-colors"
               >
                 <MapPin className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                Cheap hotels in {d.name}
+                {tText("Cheap hotels in ")}{d.name}
               </Link>
             </li>
           ))}
         </ul>
         <Link to="/hotel-destinations" className="inline-block mt-5 text-sm text-primary hover:underline">
-          View the full hotel destination directory
-        </Link>
+          {tText("View the full hotel destination directory")}</Link>
       </div>
     </section>
   );
@@ -274,6 +271,7 @@ function HotelHubDirectory() {
  * SEO-friendly hubs for flight / hotel / car search (no hash-based URLs).
  */
 const SearchHubPage = () => {
+  const { tText } = useLanguage();
   const { pathname, search } = useLocation();
   const hubPath = searchHubPath(pathname);
   const config = HUB_CONFIG[hubPath];
@@ -340,13 +338,12 @@ const SearchHubPage = () => {
             )}
             {tabKey === "cars" && <Car className="w-10 h-10 text-primary mx-auto mb-3" aria-hidden />}
             <h1 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-3">
-              {tabKey === "flights" && "Search cheap flights"}
-              {tabKey === "hotels" && "Find hotel deals"}
-              {tabKey === "cars" && "Compare car rentals"}
+              {tabKey === "flights" && tText("Search cheap flights")}
+              {tabKey === "hotels" && tText("Find hotel deals")}
+              {tabKey === "cars" && tText("Compare car rentals")}
             </h1>
             <p className="text-muted-foreground max-w-xl mx-auto text-sm md:text-base">
-              Book with Tripile — transparent pricing, 24/7 support, and deals across flights, hotels, and cars.
-            </p>
+              {tText("Book with Tripile — transparent pricing, 24/7 support, and deals across flights, hotels, and cars.")}</p>
           </header>
 
           <div
@@ -358,41 +355,33 @@ const SearchHubPage = () => {
 
           {tabKey === "flights" && (
             <p className="text-center text-sm text-muted-foreground mt-4">
-              Prefer live airline availability?{" "}
+              {tText("Prefer live airline availability?")}{" "}
               <Link
                 to="/flights/search"
                 className="text-primary font-medium hover:underline"
                 title="Live flight search with real-time fares"
               >
-                Try our live flight search
-              </Link>{" "}
-              for real-time fares, baggage and fare rules.
-            </p>
+                {tText("Try our live flight search")}</Link>{" "}
+              {tText("for real-time fares, baggage and fare rules.")}</p>
           )}
 
           <HubSeoArticle tabKey={tabKey} />
 
           {tabKey === "hotels" && <HotelHubDirectory />}
 
-          <nav className="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm" aria-label="Related search hubs">
+          <nav className="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm" aria-label={tText("Related search hubs")}>
             <Link to="/flights" className="text-primary font-medium hover:underline" title="Search flights on Tripile">
-              Flights
-            </Link>
+              {tText("Flights")}</Link>
             <Link to="/hotels" className="text-primary font-medium hover:underline" title="Search hotels on Tripile">
-              Hotels
-            </Link>
+              {tText("Hotels")}</Link>
             <Link to="/car-rentals" className="text-primary font-medium hover:underline" title="Compare car rentals on Tripile">
-              Car rentals
-            </Link>
+              {tText("Car rentals")}</Link>
             <Link to="/deals" className="text-primary font-medium hover:underline" title="Travel deals on Tripile">
-              Deals
-            </Link>
+              {tText("Deals")}</Link>
             <Link to="/flight-status" className="text-primary font-medium hover:underline" title="Check flight status">
-              Flight status
-            </Link>
+              {tText("Flight status")}</Link>
             <Link to="/privacy" className="text-primary font-medium hover:underline" title="Tripile privacy policy">
-              Privacy policy
-            </Link>
+              {tText("Privacy policy")}</Link>
           </nav>
         </div>
         {hubPath === "/flights" && <IntentGuideSection guide={flightsHubGuide} />}

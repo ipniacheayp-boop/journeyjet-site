@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { useEffect, useState } from "react";
 import {
   Dialog,
@@ -15,7 +16,7 @@ import { ArrowRight, Clock, Loader2 } from "lucide-react";
 import AirlineLogo from "@/components/duffel/AirlineLogo";
 import type { DuffelOffer } from "@/types/duffel";
 import { getDuffelOffer } from "@/services/duffelFlights";
-import { formatDateShort, formatMoney } from "@/lib/duffelUtils";
+import { formatMoney } from "@/lib/duffelUtils";
 import { mapDuffelOfferToFlight } from "@/lib/duffelMapper";
 
 interface Props {
@@ -26,6 +27,7 @@ interface Props {
 }
 
 export default function FlightDetailsDialog({ offer, open, onOpenChange, onContinue }: Props) {
+  const { tText, formatDate } = useLanguage();
   const [detailed, setDetailed] = useState<DuffelOffer | null>(offer);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -57,10 +59,9 @@ export default function FlightDetailsDialog({ offer, open, onOpenChange, onConti
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Review your flight</DialogTitle>
+          <DialogTitle>{tText("Review your flight")}</DialogTitle>
           <DialogDescription>
-            Full itinerary, baggage, amenities and fare conditions for this fare.
-          </DialogDescription>
+            {tText("Full itinerary, baggage, amenities and fare conditions for this fare.")}</DialogDescription>
         </DialogHeader>
 
         {error && (
@@ -78,8 +79,7 @@ export default function FlightDetailsDialog({ offer, open, onOpenChange, onConti
           <div className="space-y-6">
             {loading && (
               <p className="text-xs text-muted-foreground flex items-center gap-2">
-                <Loader2 className="w-3 h-3 animate-spin" /> Confirming latest price…
-              </p>
+                <Loader2 className="w-3 h-3 animate-spin" /> {tText(" Confirming latest price…")}</p>
             )}
 
             <div className="flex items-center gap-3">
@@ -100,7 +100,7 @@ export default function FlightDetailsDialog({ offer, open, onOpenChange, onConti
                   <h3 className="font-semibold flex items-center gap-2">
                     {slice.originIata} <ArrowRight className="w-4 h-4" /> {slice.destinationIata}
                     <span className="text-sm font-normal text-muted-foreground">
-                      {formatDateShort(slice.departureDateIso)}
+                      {formatDate(slice.departureDateIso.slice(0, 10), { weekday: "short", month: "short", day: "numeric" })}
                     </span>
                   </h3>
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -124,7 +124,7 @@ export default function FlightDetailsDialog({ offer, open, onOpenChange, onConti
                           </p>
                           {segment.operatingAirline?.name && (
                             <p className="text-[11px] text-muted-foreground">
-                              Operated by {segment.operatingAirline.name}
+                              {tText("Operated by ")}{segment.operatingAirline.name}
                             </p>
                           )}
                         </div>
@@ -184,8 +184,7 @@ export default function FlightDetailsDialog({ offer, open, onOpenChange, onConti
                           </>
                         ) : (
                           <Badge variant="outline" className="text-xs">
-                            Baggage information unavailable
-                          </Badge>
+                            {tText("Baggage information unavailable")}</Badge>
                         )}
                         {segment.amenities.map((a) => (
                           <Badge key={a} variant="outline" className="text-xs">
@@ -224,10 +223,10 @@ export default function FlightDetailsDialog({ offer, open, onOpenChange, onConti
 
             <div className="space-y-1 text-xs text-muted-foreground">
               {flight.conditions.refundable != null && (
-                <p>{flight.conditions.refundable ? "Refundable before departure" : "Non-refundable"}</p>
+                <p>{flight.conditions.refundable ? tText("Refundable before departure") : tText("Non-refundable")}</p>
               )}
               {flight.conditions.changeable != null && (
-                <p>{flight.conditions.changeable ? "Changes allowed before departure" : "No changes allowed"}</p>
+                <p>{flight.conditions.changeable ? tText("Changes allowed before departure") : tText("No changes allowed")}</p>
               )}
               {flight.expiresAt && <p>Fare held until {new Date(flight.expiresAt).toLocaleString()} (your local time)</p>}
               {flight.paymentRequiredBy && (
@@ -238,14 +237,14 @@ export default function FlightDetailsDialog({ offer, open, onOpenChange, onConti
                    Price guaranteed until {new Date(flight.priceGuaranteeExpiresAt).toLocaleString()} (your local time)
                 </p>
               )}
-              {flight.identityDocumentsRequired && <p>Passport details required at booking.</p>}
+              {flight.identityDocumentsRequired && <p>{tText("Passport details required at booking.")}</p>}
             </div>
 
             <div className="rounded-xl bg-muted/50 p-4 space-y-3">
               <div className="space-y-1 text-sm">
                 {flight.baseAmount && (
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Base fare</span>
+                    <span className="text-muted-foreground">{tText("Base fare")}</span>
                     <span>{formatMoney(flight.baseAmount, flight.baseCurrency)}</span>
                   </div>
                 )}
@@ -257,7 +256,7 @@ export default function FlightDetailsDialog({ offer, open, onOpenChange, onConti
                 )}
                 {flight.priceAmount && (
                   <div className="flex justify-between font-semibold">
-                    <span>Total</span>
+                    <span>{tText("Total")}</span>
                     <span>{formatMoney(flight.priceAmount, flight.currency)}</span>
                   </div>
                 )}

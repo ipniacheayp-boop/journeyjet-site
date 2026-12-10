@@ -25,7 +25,7 @@ function writeCookie(name: string, value: string, maxAgeSeconds: number) {
 }
 
 export default function CookieConsentBanner() {
-  const { language } = useLanguage();
+  const { language , tText} = useLanguage();
   const location = useLocation();
 
   const initialAccepted = useMemo(() => {
@@ -88,7 +88,7 @@ export default function CookieConsentBanner() {
         visible && !closing ? "translate-y-0" : "translate-y-full",
       ].join(" ")}
       role="dialog"
-      aria-label="Cookie consent"
+      aria-label={tText("Cookie consent")}
     >
       <div className="container mx-auto px-4">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 py-3.5">
@@ -96,7 +96,7 @@ export default function CookieConsentBanner() {
             {text}
             <a
               href="/privacy"
-              title="Tripile privacy policy — how we use cookies and your data"
+              title={tText("Tripile privacy policy — how we use cookies and your data")}
               className="underline underline-offset-4 hover:opacity-90"
             >
               {learnMore}

@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { AlertTriangle, Loader2 } from "lucide-react";
@@ -57,6 +58,7 @@ const handleSendFailure = (
 };
 
 const VerifyEmail = () => {
+  const { tText } = useLanguage();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const next = safeAuthNext(params.get("next"));
@@ -96,7 +98,7 @@ const VerifyEmail = () => {
         return;
       }
       setDeliveryError(null);
-      toast.success("Verification code sent to your email.");
+      toast.success(tText("Verification code sent to your email."));
       setCooldown(RESEND_COOLDOWN);
     } catch (err: any) {
       const details = await readFunctionError(err);
@@ -117,7 +119,7 @@ const VerifyEmail = () => {
 
   const handleVerify = async () => {
     if (code.length !== 6) {
-      toast.error("Please enter the full 6-digit code.");
+      toast.error(tText("Please enter the full 6-digit code."));
       return;
     }
     setSubmitting(true);
@@ -127,7 +129,7 @@ const VerifyEmail = () => {
       });
       if (error) throw error;
       if ((data as any)?.error) throw new Error((data as any).error);
-      toast.success("Email verified!");
+      toast.success(tText("Email verified!"));
       await refreshProfile();
       navigate(next, { replace: true });
     } catch (err: any) {
@@ -142,20 +144,19 @@ const VerifyEmail = () => {
     <>
       <SEOHead title="Verify Email | Tripile.com" description="Enter the 6-digit code sent to your email." canonicalUrl="https://tripile.com/auth/verify-email" noIndex />
       <AuthLayout
-        title="Verify your email"
-        subtitle={user?.email ? `We sent a 6-digit code to ${user.email}. It expires in 5 minutes.` : "Enter the 6-digit code we sent you."}
+        title={tText("Verify your email")}
+        subtitle={user?.email ? tText("We sent a 6-digit code to {email}. It expires in 5 minutes.", { email: user.email }) : tText("Enter the 6-digit code we sent you.")}
         footer={
           <button onClick={() => void signOut()} className="text-primary hover:underline">
-            Use a different account
-          </button>
+            {tText("Use a different account")}</button>
         }
       >
         <div className="space-y-5">
           {deliveryError ? (
             <Alert variant="destructive">
               <AlertTriangle className="h-4 w-4" />
-              <AlertTitle>Verification email not sent</AlertTitle>
-              <AlertDescription>{errorMessage(deliveryError)}</AlertDescription>
+              <AlertTitle>{tText("Verification email not sent")}</AlertTitle>
+              <AlertDescription>{tText(errorMessage(deliveryError))}</AlertDescription>
             </Alert>
           ) : null}
 
@@ -169,18 +170,17 @@ const VerifyEmail = () => {
 
           <Button className="w-full" onClick={handleVerify} disabled={submitting || code.length !== 6}>
             {submitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-            Verify
-          </Button>
+            {tText("Verify")}</Button>
 
           <div className="text-center text-sm text-slate-600 dark:text-slate-400">
-            Didn&apos;t get the code?{" "}
+            {tText("Didn't get the code?")}{" "}
             <button
               type="button"
               onClick={sendCode}
               disabled={sending || cooldown > 0}
               className="font-semibold text-primary disabled:text-slate-400 disabled:cursor-not-allowed hover:underline"
             >
-              {cooldown > 0 ? `Resend in ${cooldown}s` : sending ? "Sending..." : "Resend code"}
+              {cooldown > 0 ? tText("Resend in {seconds}s", { seconds: cooldown }) : sending ? tText("Sending...") : tText("Resend code")}
             </button>
           </div>
         </div>

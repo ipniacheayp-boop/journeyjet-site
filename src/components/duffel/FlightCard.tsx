@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { memo, useMemo } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -6,7 +7,7 @@ import { Separator } from "@/components/ui/separator";
 import { ArrowRight, Briefcase, Clock, Luggage, Plane } from "lucide-react";
 import AirlineLogo from "@/components/duffel/AirlineLogo";
 import type { DuffelOffer } from "@/types/duffel";
-import { formatDateShort, formatMoney } from "@/lib/duffelUtils";
+import { formatMoney } from "@/lib/duffelUtils";
 import {
   mapDuffelOfferToFlight,
   type NormalizedSegment,
@@ -21,6 +22,7 @@ interface Props {
 }
 
 function SegmentRow({ segment }: { segment: NormalizedSegment }) {
+  const { tText } = useLanguage();
   return (
     <div className="space-y-2">
       <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5">
@@ -33,7 +35,7 @@ function SegmentRow({ segment }: { segment: NormalizedSegment }) {
             </p>
             {segment.operatingAirline?.name && (
               <p className="text-[11px] text-muted-foreground truncate">
-                Operated by {segment.operatingAirline.name}
+                {tText("Operated by ")}{segment.operatingAirline.name}
               </p>
             )}
           </div>
@@ -94,7 +96,7 @@ function SegmentRow({ segment }: { segment: NormalizedSegment }) {
 
       {segment.technicalStops.map((stop, i) => (
         <p key={i} className="text-[11px] text-muted-foreground">
-          Technical stop in {stop.label}
+          {tText("Technical stop in ")}{stop.label}
           {stop.duration ? ` · ${stop.duration}` : ""}
         </p>
       ))}
@@ -111,12 +113,13 @@ function SegmentRow({ segment }: { segment: NormalizedSegment }) {
 }
 
 function SliceBlock({ slice, showLabel }: { slice: NormalizedSlice; showLabel: boolean }) {
+  const { formatDate } = useLanguage();
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
           {showLabel ? `${slice.label} · ` : ""}
-          {formatDateShort(slice.departureDateIso)}
+          {formatDate(slice.departureDateIso.slice(0, 10), { weekday: "short", month: "short", day: "numeric" })}
           {slice.originIata && slice.destinationIata
             ? ` · ${slice.originIata} → ${slice.destinationIata}`
             : ""}
@@ -134,6 +137,7 @@ function SliceBlock({ slice, showLabel }: { slice: NormalizedSlice; showLabel: b
 }
 
 function FlightCard({ offer, onSelect, onViewDetails, badge }: Props) {
+  const { tText } = useLanguage();
   // Normalisation is the most expensive per-card work — keep it out of every re-render.
   const flight = useMemo(() => mapDuffelOfferToFlight(offer), [offer]);
   const { baggage } = flight;
@@ -144,7 +148,7 @@ function FlightCard({ offer, onSelect, onViewDetails, badge }: Props) {
         <div className="flex flex-col lg:flex-row lg:items-stretch gap-4">
           <div className="flex-1 space-y-4 min-w-0">
             {badge && (
-              <Badge className="bg-success text-success-foreground text-[10px]">{badge}</Badge>
+              <Badge className="bg-success text-success-foreground text-[10px]">{tText(badge)}</Badge>
             )}
 
             {flight.slices.map((slice, i) => (
@@ -157,7 +161,7 @@ function FlightCard({ offer, onSelect, onViewDetails, badge }: Props) {
             <div className="flex flex-wrap items-center gap-1.5">
               {flight.cabin && (
                 <Badge variant="outline" className="text-xs">
-                  {flight.cabin}
+                  {tText(flight.cabin)}
                 </Badge>
               )}
               {flight.fareBrand && (
@@ -211,7 +215,7 @@ function FlightCard({ offer, onSelect, onViewDetails, badge }: Props) {
                 </p>
               ) : null}
               <p className="text-xs text-muted-foreground">
-                total{flight.currency ? ` · ${flight.currency}` : ""} ·{" "}
+                {tText("total")}{flight.currency ? ` · ${flight.currency}` : ""} ·{" "}
                 {flight.passengerCount} passenger{flight.passengerCount > 1 ? "s" : ""}
               </p>
               {flight.taxAmount && (
@@ -227,8 +231,7 @@ function FlightCard({ offer, onSelect, onViewDetails, badge }: Props) {
                   onClick={() => onViewDetails(offer)}
                   aria-label={`View full details for ${flight.airline.name || "this flight"}`}
                 >
-                  View details
-                </Button>
+                  {tText("View details")}</Button>
               )}
               <Button
                 onClick={() => onSelect(offer)}

@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { useMemo, useState } from "react";
 import { Star, ExternalLink, ChevronRight, ShieldCheck, Award, PlaneTakeoff, Lock, PenLine } from "lucide-react";
 import { motion } from "framer-motion";
@@ -103,7 +104,10 @@ interface ReviewCardProps {
   onToggle: () => void;
 }
 
-const ReviewCard = ({ review, expanded, onToggle }: ReviewCardProps) => (
+const ReviewCard = ({ review, expanded, onToggle }: ReviewCardProps) => {
+  const { tText, formatDate } = useLanguage();
+  const text = tText(review.text);
+  return (
   <motion.article
     whileHover={{ y: -6 }}
     className="h-full rounded-3xl border border-white/15 bg-white/10 p-6 shadow-2xl backdrop-blur-xl"
@@ -111,21 +115,21 @@ const ReviewCard = ({ review, expanded, onToggle }: ReviewCardProps) => (
     <div className="mb-4 flex items-center gap-1">{renderStars(review.rating)}</div>
 
     <p className="text-sm leading-relaxed text-blue-50/90">
-      {expanded ? review.text : `${review.text.slice(0, 145)}...`}
+      {expanded ? text : `${text.slice(0, 145)}...`}
     </p>
     <button
       type="button"
       className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-blue-300 hover:text-blue-200"
       onClick={onToggle}
     >
-      {expanded ? "Show less" : "Read full review"}
+      {tText(expanded ? "Show less" : "Read full review")}
       <ChevronRight className="h-3.5 w-3.5" />
     </button>
 
     <div className="mt-4 grid gap-1 border-t border-white/15 pt-4 text-xs text-blue-100/80">
       <p className="font-semibold text-white">{review.route}</p>
-      <p>{review.bookingType}</p>
-      <p>{formatReviewDate(review.datePublished)}</p>
+      <p>{tText(review.bookingType)}</p>
+      <p>{formatDate(review.datePublished, { month: "short", day: "numeric", year: "numeric" })}</p>
     </div>
 
     <div className="mt-3 flex items-center gap-2">
@@ -146,8 +150,10 @@ const ReviewCard = ({ review, expanded, onToggle }: ReviewCardProps) => (
     </div>
   </motion.article>
 );
+};
 
 const CustomerReviewsDark = () => {
+  const { tText } = useLanguage();
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [expandedReviewIds, setExpandedReviewIds] = useState<Record<string, boolean>>({});
   const [reviews, setReviews] = useState<TravelerReview[]>(homepageReviews);
@@ -210,22 +216,19 @@ const CustomerReviewsDark = () => {
     <section className="overflow-hidden bg-[#060B1A] py-16 md:py-24" aria-labelledby="tripile-reviews-heading">
       <article className="container mx-auto px-4">
         <header className="mx-auto mb-12 max-w-4xl text-center">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-blue-300">Traveler feedback</p>
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-blue-300">{tText("Traveler feedback")}</p>
           <h2
             id="tripile-reviews-heading"
             className="font-display text-balance text-3xl font-bold leading-tight text-white sm:text-4xl md:text-5xl"
           >
-            What travelers are saying
-          </h2>
+            {tText("What travelers are saying")}</h2>
           <p className="mx-auto mt-5 max-w-3xl text-sm leading-relaxed text-blue-100/75 md:text-base">
-            Travelers use Tripile to compare flights, find better departure times, and book trips with fewer hassles.
-            Below is recent feedback from people planning their next journey.
-          </p>
+            {tText("Travelers use Tripile to compare flights, find better departure times, and book trips with fewer hassles. Below is recent feedback from people planning their next journey.")}</p>
         </header>
 
         <div
           className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
-          aria-label={showAllReviews ? "All traveler feedback" : "Featured traveler feedback"}
+          aria-label={showAllReviews ? tText("All traveler feedback") : tText("Featured traveler feedback")}
         >
           {displayedReviews.map((review) => (
             <ReviewCard
@@ -244,29 +247,27 @@ const CustomerReviewsDark = () => {
               variant="outline"
               className="rounded-xl border-blue-400/40 bg-transparent px-6 text-blue-100 hover:bg-blue-500/20"
             >
-              Show Less
-            </Button>
+              {tText("Show Less")}</Button>
           ) : (
             <Button
               onClick={() => setShowAllReviews(true)}
               className="rounded-xl bg-blue-600 px-6 hover:bg-blue-500"
             >
-              Show All Reviews
-            </Button>
+              {tText("Show All Reviews")}</Button>
           )}
         </div>
 
-        <section aria-label="Tripile traveler trust highlights" className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2">
+        <section aria-label={tText("Tripile traveler trust highlights")} className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2">
           {travelTrustBlocks.map((item) => (
             <article key={item.title} className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-sm">
               <item.icon className="mb-3 h-5 w-5 text-blue-300" />
-              <h3 className="mb-2 text-lg font-semibold text-white">{item.title}</h3>
-              <p className="text-sm leading-relaxed text-blue-100/80">{item.copy}</p>
+              <h3 className="mb-2 text-lg font-semibold text-white">{tText(item.title)}</h3>
+              <p className="text-sm leading-relaxed text-blue-100/80">{tText(item.copy)}</p>
             </article>
           ))}
         </section>
 
-        <nav aria-label="Popular Tripile internal links" className="mt-10 flex flex-wrap items-center gap-3 text-sm">
+        <nav aria-label={tText("Popular Tripile internal links")} className="mt-10 flex flex-wrap items-center gap-3 text-sm">
           {[
             { label: "Flights", to: "/flights" },
             { label: "Hotels", to: "/hotels" },
@@ -279,7 +280,7 @@ const CustomerReviewsDark = () => {
               to={link.to}
               className="rounded-full border border-blue-300/30 bg-blue-500/10 px-4 py-2 text-blue-100 hover:bg-blue-500/20"
             >
-              {link.label}
+              {tText(link.label)}
             </Link>
           ))}
         </nav>
@@ -287,21 +288,19 @@ const CustomerReviewsDark = () => {
         <div className="mt-10 flex flex-wrap items-center gap-4">
           <Button onClick={() => setShowReviewModal(true)} className="rounded-xl bg-blue-600 px-6 hover:bg-blue-500">
             <PenLine className="mr-2 h-4 w-4" />
-            Write Review
-          </Button>
+            {tText("Write Review")}</Button>
           <Link to="/reviews">
-            <Button className="rounded-xl bg-blue-600 px-6 hover:bg-blue-500">Read More Reviews</Button>
+            <Button className="rounded-xl bg-blue-600 px-6 hover:bg-blue-500">{tText("Read More Reviews")}</Button>
           </Link>
           <Link to="/booking">
-            <Button className="rounded-xl bg-blue-600 px-6 hover:bg-blue-500">Book Your Next Trip</Button>
+            <Button className="rounded-xl bg-blue-600 px-6 hover:bg-blue-500">{tText("Book Your Next Trip")}</Button>
           </Link>
           <Link to="/flights">
             <Button variant="outline" className="rounded-xl border-blue-400/40 bg-transparent px-6 text-blue-100 hover:bg-blue-500/20">
-              Compare Flight Prices
-            </Button>
+              {tText("Compare Flight Prices")}</Button>
           </Link>
           <Link to="/reviews" className="inline-flex items-center gap-1 text-sm font-medium text-blue-200 hover:text-white">
-            See traveler feedback <ExternalLink className="h-3.5 w-3.5" />
+            {tText("See traveler feedback ")}<ExternalLink className="h-3.5 w-3.5" />
           </Link>
         </div>
       </article>

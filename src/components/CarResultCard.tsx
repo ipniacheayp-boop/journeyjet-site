@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -13,6 +14,7 @@ interface CarResultCardProps {
 }
 
 export function CarResultCard({ car, onBook }: CarResultCardProps) {
+  const { tText } = useLanguage();
   const isRideshare = car.isRideshare === true;
   const vehicle = car.vehicle || {};
   const pricing = car.pricing || {};
@@ -68,7 +70,7 @@ export function CarResultCard({ car, onBook }: CarResultCardProps) {
             <div>
               <CardTitle className="text-lg">{vehicleName}</CardTitle>
               <p className="text-sm text-muted-foreground">
-                {isRideshare ? 'Rideshare' : vehicle.category || "Standard"}
+                {isRideshare ? tText("Rideshare") : vehicle.category || "Standard"}
               </p>
               {provider.name && (
                 <p className="text-xs text-muted-foreground mt-1">by {provider.name}</p>
@@ -78,8 +80,7 @@ export function CarResultCard({ car, onBook }: CarResultCardProps) {
           <div className="text-right">
             {isMock && (
               <Badge variant="outline" className="text-xs mb-1 border-amber-400 text-amber-600">
-                Demo Price
-              </Badge>
+                {tText("Demo Price")}</Badge>
             )}
             {isRideshare && pricing.priceEstimate ? (
               <div className="text-2xl font-bold text-primary">{pricing.priceEstimate}</div>
@@ -92,19 +93,17 @@ export function CarResultCard({ car, onBook }: CarResultCardProps) {
               <p className="text-xs text-muted-foreground">
                 {pricing.lowEstimate && pricing.highEstimate
                   ? `${formatCurrency(pricing.lowEstimate, currency)} – ${formatCurrency(pricing.highEstimate, currency)}`
-                  : 'estimated'}
+                  : tText("estimated")}
               </p>
             ) : dailyRate && totalDays ? (
               <p className="text-xs text-muted-foreground">
-                {formatCurrency(dailyRate, currency)}/day × {totalDays} days
-              </p>
+                {formatCurrency(dailyRate, currency)}/day × {totalDays} {tText(" days")}</p>
             ) : (
-              <p className="text-xs text-muted-foreground">total</p>
+              <p className="text-xs text-muted-foreground">{tText("total")}</p>
             )}
             {!isRideshare && taxes != null && taxes > 0 && (
               <p className="text-xs text-muted-foreground">
-                incl. {formatCurrency(taxes, currency)} taxes
-              </p>
+                {tText("incl. ")}{formatCurrency(taxes, currency)} {tText(" taxes")}</p>
             )}
             {isRideshare && pricing.surgeMultiplier > 1 && (
               <Badge variant="destructive" className="text-xs mt-1">
@@ -122,7 +121,7 @@ export function CarResultCard({ car, onBook }: CarResultCardProps) {
               <div className="flex items-start gap-1.5">
                 <MapPin className="w-3.5 h-3.5 text-green-600 mt-0.5 shrink-0" />
                 <div>
-                  <span className="font-medium">Pick-up</span>
+                  <span className="font-medium">{tText("Pick-up")}</span>
                   <p className="text-muted-foreground">{pickup.address || pickup.locationCode}</p>
                   {pickup.date && <p className="text-muted-foreground">{pickup.date}</p>}
                 </div>
@@ -130,7 +129,7 @@ export function CarResultCard({ car, onBook }: CarResultCardProps) {
               <div className="flex items-start gap-1.5">
                 <MapPin className="w-3.5 h-3.5 text-red-500 mt-0.5 shrink-0" />
                 <div>
-                  <span className="font-medium">Drop-off</span>
+                  <span className="font-medium">{tText("Drop-off")}</span>
                   <p className="text-muted-foreground">{dropoff.address || dropoff.locationCode}</p>
                   {dropoff.date && <p className="text-muted-foreground">{dropoff.date}</p>}
                 </div>
@@ -143,15 +142,15 @@ export function CarResultCard({ car, onBook }: CarResultCardProps) {
             <div className="grid grid-cols-2 gap-2 text-sm">
               <div className="flex items-center gap-2">
                 <Users className="w-4 h-4 text-muted-foreground" />
-                <span>{vehicle.seats || 5} seats</span>
+                <span>{vehicle.seats || 5} {tText(" seats")}</span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="w-4 h-4 text-muted-foreground">🚪</span>
-                <span>{vehicle.doors || 4} doors</span>
+                <span>{vehicle.doors || 4} {tText(" doors")}</span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="w-4 h-4 text-muted-foreground">🧳</span>
-                <span>{vehicle.bags || 2} bags</span>
+                <span>{vehicle.bags || 2} {tText(" bags")}</span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="w-4 h-4 text-muted-foreground">⚙️</span>
@@ -165,7 +164,7 @@ export function CarResultCard({ car, onBook }: CarResultCardProps) {
             <div className="flex items-center gap-3 text-sm">
               <div className="flex items-center gap-2">
                 <Users className="w-4 h-4 text-muted-foreground" />
-                <span>{vehicle.seats || 4} seats</span>
+                <span>{vehicle.seats || 4} {tText(" seats")}</span>
               </div>
             </div>
           )}
@@ -204,7 +203,7 @@ export function CarResultCard({ car, onBook }: CarResultCardProps) {
           </div>
 
           <Button onClick={() => onBook(car)} className="w-full">
-            {isRideshare ? 'Request Ride' : `Book Now — ${formatCurrency(totalPrice, currency)}`}
+            {isRideshare ? tText("Request Ride") : `Book Now — ${formatCurrency(totalPrice, currency)}`}
           </Button>
         </div>
       </CardContent>

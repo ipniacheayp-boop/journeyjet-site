@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { useState, useEffect } from "react";
 import { loadStripe } from "@stripe/stripe-js";
 import { Elements, PaymentElement, useStripe, useElements } from "@stripe/react-stripe-js";
@@ -29,9 +30,11 @@ interface BillingDetails {
   address: string;
 }
 
-const AcceptedCards = () => (
+const AcceptedCards = () => {
+  const { tText } = useLanguage();
+  return (
   <div className="flex items-center gap-2">
-    <span className="text-xs text-muted-foreground">We accept:</span>
+    <span className="text-xs text-muted-foreground">{tText("We accept:")}</span>
     <div className="flex gap-1.5">
       {["Visa", "Mastercard", "Amex", "Discover"].map((card) => (
         <span
@@ -44,8 +47,11 @@ const AcceptedCards = () => (
     </div>
   </div>
 );
+};
 
-const PaymentSuccess = ({ amount, currency }: { amount: number; currency: string }) => (
+const PaymentSuccess = ({ amount, currency }: { amount: number; currency: string }) => {
+  const { tText } = useLanguage();
+  return (
   <motion.div
     initial={{ scale: 0.8, opacity: 0 }}
     animate={{ scale: 1, opacity: 1 }}
@@ -58,13 +64,14 @@ const PaymentSuccess = ({ amount, currency }: { amount: number; currency: string
     >
       <CheckCircle2 className="w-16 h-16 text-green-500" />
     </motion.div>
-    <h3 className="text-xl font-bold text-foreground">Payment Successful!</h3>
+    <h3 className="text-xl font-bold text-foreground">{tText("Payment Successful!")}</h3>
     <p className="text-muted-foreground text-sm">
-      ${amount.toFixed(2)} {currency} has been charged successfully.
+      {tText("{amount} {currency} has been charged successfully.", { amount: `$${amount.toFixed(2)}`, currency })}
     </p>
-    <p className="text-xs text-muted-foreground">Redirecting to confirmation...</p>
+    <p className="text-xs text-muted-foreground">{tText("Redirecting to confirmation...")}</p>
   </motion.div>
 );
+};
 
 const CheckoutForm = ({
   bookingId, onSuccess, onError, amount, currency, disabled, termsAccepted, billingDetails,
@@ -78,6 +85,7 @@ const CheckoutForm = ({
   termsAccepted?: boolean;
   billingDetails: BillingDetails;
 }) => {
+  const { tText } = useLanguage();
   const stripe = useStripe();
   const elements = useElements();
   const [processing, setProcessing] = useState(false);
@@ -89,12 +97,12 @@ const CheckoutForm = ({
     if (!stripe || !elements || processing || disabled) return;
 
     if (!termsAccepted) {
-      toast.error("Please accept the Terms & Conditions first.");
+      toast.error(tText("Please accept the Terms & Conditions first."));
       return;
     }
 
     if (!billingDetails.name.trim() || !billingDetails.email.trim()) {
-      toast.error("Please fill in your billing name and email.");
+      toast.error(tText("Please fill in your billing name and email."));
       return;
     }
 
@@ -121,10 +129,10 @@ const CheckoutForm = ({
         toast.error(error.message || "Payment failed. Please try again.");
       } else if (paymentIntent && paymentIntent.status === "succeeded") {
         setSuccess(true);
-        toast.success("Payment successful!");
+        toast.success(tText("Payment successful!"));
         setTimeout(() => onSuccess(paymentIntent.id), 2000);
       } else if (paymentIntent && paymentIntent.status === "requires_action") {
-        toast.info("Additional verification required...");
+        toast.info(tText("Additional verification required..."));
       } else {
         onError("Payment was not completed. Please try again.");
       }
@@ -145,8 +153,7 @@ const CheckoutForm = ({
       <div className="space-y-2">
         <Label className="text-sm font-medium text-foreground flex items-center gap-2">
           <CreditCard className="w-4 h-4 text-primary" />
-          Card Details
-        </Label>
+          {tText("Card Details")}</Label>
         <div className="border border-border rounded-lg p-4 bg-background">
           <PaymentElement
             onReady={() => setReady(true)}
@@ -175,31 +182,29 @@ const CheckoutForm = ({
               {processing ? (
                 <>
                   <Loader2 className="w-5 h-5 animate-spin" />
-                  Processing Payment...
-                </>
+                  {tText("Processing Payment...")}</>
               ) : (
                 <>
                   <Lock className="w-4 h-4" />
-                  Pay Now — ${amount.toFixed(2)} {currency}
+                  {tText("Pay Now — {amount} {currency}", { amount: `$${amount.toFixed(2)}`, currency })}
                 </>
               )}
             </Button>
 
             {!termsAccepted && (
               <p className="text-xs text-amber-600 text-center">
-                Please accept the Terms & Conditions above to enable payment.
-              </p>
+                {tText("Please accept the Terms & Conditions above to enable payment.")}</p>
             )}
 
             {/* Security footer */}
             <div className="flex flex-col items-center gap-2 pt-2">
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <ShieldCheck className="w-4 h-4 text-green-600" />
-                <span>Secure Payment powered by <strong>Stripe</strong></span>
+                <span>{tText("Secure Payment powered by ")}<strong>Stripe</strong></span>
               </div>
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Lock className="w-3 h-3" />
-                <span>256-bit SSL encryption • PCI DSS compliant</span>
+                <span>{tText("256-bit SSL encryption • PCI DSS compliant")}</span>
               </div>
             </div>
           </motion.div>
@@ -212,6 +217,7 @@ const CheckoutForm = ({
 const StripePaymentForm = ({
   bookingId, amount, currency, onSuccess, onError, disabled, termsAccepted = true, billingCountry = "United States",
 }: StripePaymentFormProps) => {
+  const { tText, language } = useLanguage();
   const [stripePromise, setStripePromise] = useState<ReturnType<typeof loadStripe> | null>(null);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -258,7 +264,7 @@ const StripePaymentForm = ({
       <Card className="bg-card border-border">
         <CardContent className="p-6 flex flex-col items-center justify-center gap-3 min-h-[200px]">
           <Loader2 className="w-8 h-8 animate-spin text-primary" />
-          <p className="text-sm text-muted-foreground">Setting up secure payment...</p>
+          <p className="text-sm text-muted-foreground">{tText("Setting up secure payment...")}</p>
         </CardContent>
       </Card>
     );
@@ -270,10 +276,10 @@ const StripePaymentForm = ({
         <CardContent className="p-6 space-y-4">
           <div className="flex items-center gap-2 text-destructive">
             <AlertCircle className="w-5 h-5" />
-            <p className="font-medium">Payment Setup Error</p>
+            <p className="font-medium">{tText("Payment Setup Error")}</p>
           </div>
           <p className="text-sm text-muted-foreground">{error}</p>
-          <Button variant="outline" onClick={() => window.location.reload()}>Retry</Button>
+          <Button variant="outline" onClick={() => window.location.reload()}>{tText("Retry")}</Button>
         </CardContent>
       </Card>
     );
@@ -294,8 +300,8 @@ const StripePaymentForm = ({
             <CreditCard className="w-4 h-4 text-primary" />
           </div>
           <div className="text-left">
-            <span className="font-semibold text-sm text-foreground block">Secure Payment</span>
-            <span className="text-xs text-muted-foreground">Credit / Debit Card via <strong className="text-foreground">Stripe</strong></span>
+            <span className="font-semibold text-sm text-foreground block">{tText("Secure Payment")}</span>
+            <span className="text-xs text-muted-foreground">{tText("Credit / Debit Card via ")}<strong className="text-foreground">Stripe</strong></span>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -321,11 +327,9 @@ const StripePaymentForm = ({
                 </div>
                 <div className="min-w-0">
                   <p className="text-base font-bold text-foreground">
-                    Payment processed securely via Stripe
-                  </p>
+                    {tText("Payment processed securely via Stripe")}</p>
                   <p className="text-sm text-muted-foreground mt-0.5">
-                    United States customers only • USD currency • PCI-compliant card processing
-                  </p>
+                    {tText("United States customers only • USD currency • PCI-compliant card processing")}</p>
                 </div>
               </div>
 
@@ -333,11 +337,10 @@ const StripePaymentForm = ({
               <div className="space-y-4">
                 <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-primary" />
-                  Billing Details
-                </h3>
+                  {tText("Billing Details")}</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <Label htmlFor="billing-name" className="text-xs text-muted-foreground">Full Name *</Label>
+                    <Label htmlFor="billing-name" className="text-xs text-muted-foreground">{tText("Full Name *")}</Label>
                     <Input
                       id="billing-name"
                       placeholder="John Doe"
@@ -346,7 +349,7 @@ const StripePaymentForm = ({
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="billing-email" className="text-xs text-muted-foreground">Email Address *</Label>
+                    <Label htmlFor="billing-email" className="text-xs text-muted-foreground">{tText("Email Address *")}</Label>
                     <Input
                       id="billing-email"
                       type="email"
@@ -366,7 +369,7 @@ const StripePaymentForm = ({
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="billing-address" className="text-xs text-muted-foreground">Billing Address (Optional)</Label>
+                    <Label htmlFor="billing-address" className="text-xs text-muted-foreground">{tText("Billing Address (Optional)")}</Label>
                     <Input
                       id="billing-address"
                       placeholder="123 Main St, City"
@@ -382,6 +385,7 @@ const StripePaymentForm = ({
                 stripe={stripePromise}
                 options={{
                   clientSecret,
+                  locale: language,
                   appearance: {
                     theme: "stripe",
                     variables: {

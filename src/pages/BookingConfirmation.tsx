@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import Header from "@/components/Header";
@@ -24,6 +25,7 @@ interface ConfirmationDetails {
 }
 
 const BookingConfirmation = () => {
+  const { tText } = useLanguage();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const bookingIdFromUrl = searchParams.get("booking_id");
@@ -73,12 +75,11 @@ const BookingConfirmation = () => {
           <Card className="max-w-md w-full mx-4">
             <CardContent className="py-12 text-center">
                <AlertCircle className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
-               <h1 className="text-2xl font-semibold text-foreground mb-3">Confirmation not verified</h1>
-               <p className="text-muted-foreground mb-4">Open My Bookings to check the authoritative booking status.</p>
+               <h1 className="text-2xl font-semibold text-foreground mb-3">{tText("Confirmation not verified")}</h1>
+               <p className="text-muted-foreground mb-4">{tText("Open My Bookings to check the authoritative booking status.")}</p>
               <Button onClick={() => navigate('/')}>
                 <Home className="mr-2 h-4 w-4" />
-                Return Home
-              </Button>
+                {tText("Return Home")}</Button>
             </CardContent>
           </Card>
         </main>
@@ -99,17 +100,15 @@ const BookingConfirmation = () => {
                 <CheckCircle2 className="w-12 h-12 text-green-600 dark:text-green-400" />
               </div>
               <h1 className="text-3xl font-semibold text-green-700 dark:text-green-400 tracking-tight">
-                Booking Confirmed!
-              </h1>
+                {tText("Booking Confirmed!")}</h1>
               <p className="text-muted-foreground mt-2">
-                Your booking has been successfully confirmed.
-              </p>
+                {tText("Your booking has been successfully confirmed.")}</p>
             </CardHeader>
             
             <CardContent className="space-y-6">
               {/* Booking Reference */}
               <div className="bg-muted/50 rounded-lg p-6 text-center">
-                <p className="text-sm text-muted-foreground mb-2">Booking Reference</p>
+                <p className="text-sm text-muted-foreground mb-2">{tText("Booking Reference")}</p>
                 <div className="flex items-center justify-center gap-3">
                   {getBookingIcon()}
                   <span className="text-3xl font-bold font-mono tracking-wider">
@@ -131,12 +130,12 @@ const BookingConfirmation = () => {
                       <span className="text-xs px-2 py-0.5 bg-muted rounded">{f.cabin}</span>
                     </div>
                     <p className="text-sm text-muted-foreground">
-                      {f.carrier} {f.flightNumber} • {f.stops === 0 ? "Non-stop" : `${f.stops} stop(s)`}
+                      {f.carrier} {f.flightNumber} • {f.stops === 0 ? tText("Non-stop") : `${f.stops} stop(s)`}
                     </p>
-                    <p className="text-sm"><span className="text-muted-foreground">Departs:</span> {fmtDT(f.departAt)}</p>
-                    <p className="text-sm"><span className="text-muted-foreground">Arrives:</span> {fmtDT(f.arriveAt)}</p>
+                    <p className="text-sm"><span className="text-muted-foreground">{tText("Departs:")}</span> {fmtDT(f.departAt)}</p>
+                    <p className="text-sm"><span className="text-muted-foreground">{tText("Arrives:")}</span> {fmtDT(f.arriveAt)}</p>
                     {f.returnDepartAt && (
-                      <p className="text-sm pt-2 border-t"><span className="text-muted-foreground">Return:</span> {fmtDT(f.returnDepartAt)} → {fmtDT(f.returnArriveAt)}</p>
+                      <p className="text-sm pt-2 border-t"><span className="text-muted-foreground">{tText("Return:")}</span> {fmtDT(f.returnDepartAt)} → {fmtDT(f.returnArriveAt)}</p>
                     )}
                   </div>
                 );
@@ -148,8 +147,8 @@ const BookingConfirmation = () => {
                   <div className="border rounded-lg p-4 space-y-1">
                     <p className="font-semibold text-foreground">{h.name || "Hotel"}</p>
                     {h.address && <p className="text-sm text-muted-foreground">{h.address}</p>}
-                    <p className="text-sm"><span className="text-muted-foreground">Check-in:</span> {h.checkIn}</p>
-                    <p className="text-sm"><span className="text-muted-foreground">Check-out:</span> {h.checkOut}</p>
+                    <p className="text-sm"><span className="text-muted-foreground">{tText("Check-in:")}</span> {h.checkIn}</p>
+                    <p className="text-sm"><span className="text-muted-foreground">{tText("Check-out:")}</span> {h.checkOut}</p>
                   </div>
                 );
               })()}
@@ -161,16 +160,16 @@ const BookingConfirmation = () => {
                   <div className="border rounded-lg p-4 space-y-1">
                     <p className="font-semibold text-foreground">{c.vehicle}</p>
                     {c.supplier && <p className="text-sm text-muted-foreground">{c.supplier}</p>}
-                    {c.pickup && <p className="text-sm"><span className="text-muted-foreground">Pickup:</span> {c.pickup}</p>}
-                    <p className="text-sm"><span className="text-muted-foreground">From:</span> {fmt(c.pickupAt)}</p>
-                    <p className="text-sm"><span className="text-muted-foreground">To:</span> {fmt(c.dropoffAt)}</p>
+                    {c.pickup && <p className="text-sm"><span className="text-muted-foreground">{tText("Pickup:")}</span> {c.pickup}</p>}
+                    <p className="text-sm"><span className="text-muted-foreground">{tText("From:")}</span> {fmt(c.pickupAt)}</p>
+                    <p className="text-sm"><span className="text-muted-foreground">{tText("To:")}</span> {fmt(c.dropoffAt)}</p>
                   </div>
                 );
               })()}
 
               {confirmationDetails.hotelUpsell && (
                 <div className="border rounded-lg p-4 space-y-1 bg-muted/30">
-                  <p className="text-xs uppercase tracking-wide text-muted-foreground">Added hotel</p>
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">{tText("Added hotel")}</p>
                   <p className="font-semibold text-foreground">{confirmationDetails.hotelUpsell.name}</p>
                   <p className="text-sm text-muted-foreground">
                     {confirmationDetails.hotelUpsell.checkIn} → {confirmationDetails.hotelUpsell.checkOut}
@@ -187,7 +186,7 @@ const BookingConfirmation = () => {
 
                 {confirmationDetails.passengers && confirmationDetails.passengers > 0 && (
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Travelers</span>
+                    <span className="text-muted-foreground">{tText("Travelers")}</span>
                     <span className="font-medium">{confirmationDetails.passengers}</span>
                   </div>
                 )}

@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Flame, Star, Sparkles, Zap, Users, Plane, Clock } from "lucide-react";
 import { motion } from "framer-motion";
@@ -27,6 +28,7 @@ const tagConfigs: Record<string, { color: string; bg: string; icon: React.Elemen
 const defaultConfig = { color: "text-primary", bg: "bg-primary", icon: Star, cta: "View Deals" };
 
 const TailoredDealCard = ({ deal }: TailoredDealCardProps) => {
+  const { tText } = useLanguage();
   const cfg = tagConfigs[deal.tag] ?? defaultConfig;
   const Icon = cfg.icon;
 
@@ -39,8 +41,8 @@ const TailoredDealCard = ({ deal }: TailoredDealCardProps) => {
       <div className="relative h-52 overflow-hidden shrink-0">
         <img
           src={deal.image}
-          alt={deal.title}
-          title={`${deal.title} — USA flight and travel deals on Tripile`}
+          alt={tText(deal.title)}
+          title={`${tText(deal.title)} — USA flight and travel deals on Tripile`}
           loading="lazy"
           decoding="async"
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
@@ -53,23 +55,23 @@ const TailoredDealCard = ({ deal }: TailoredDealCardProps) => {
           className={`absolute top-0 left-0 ${cfg.bg} text-white px-3.5 py-2 text-[10px] font-bold uppercase tracking-wider rounded-br-2xl flex items-center gap-1.5 shadow-md`}
         >
           <Icon className="w-3 h-3" />
-          {deal.tag}
+          {tText(deal.tag)}
         </div>
 
         {/* Title over image */}
         <div className="absolute bottom-0 left-0 right-0 p-4">
-          <h3 className="text-white font-bold text-base leading-snug drop-shadow">{deal.title}</h3>
+          <h3 className="text-white font-bold text-base leading-snug drop-shadow">{tText(deal.title)}</h3>
         </div>
       </div>
 
       {/* Body */}
       <div className="p-5 flex flex-col flex-1 gap-4">
-        <p className="text-sm text-muted-foreground leading-relaxed flex-1">{deal.description}</p>
+        <p className="text-sm text-muted-foreground leading-relaxed flex-1">{tText(deal.description)}</p>
 
         {/* Limited time note */}
         <div className="flex items-center gap-1.5 text-xs text-muted-foreground/80">
           <Clock className="w-3.5 h-3.5 text-amber-500" />
-          <span>Limited time offer · Terms apply</span>
+          <span>{tText("Limited time offer · Terms apply")}</span>
         </div>
 
         {/* CTA */}
@@ -78,7 +80,7 @@ const TailoredDealCard = ({ deal }: TailoredDealCardProps) => {
           className={`w-full rounded-xl font-semibold gap-2 ${cfg.bg} hover:opacity-90 text-white border-0`}
         >
           <Link to="/deals" title="Browse tailored travel deals on Tripile">
-            {cfg.cta}
+            {tText(cfg.cta)}
             <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
           </Link>
         </Button>

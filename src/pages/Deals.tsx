@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import IntentGuideSection from "@/components/seo/IntentGuideSection";
 import { dealsGuide } from "@/data/flightIntentGuides";
 import { useCallback, useMemo, useState } from "react";
@@ -21,6 +22,7 @@ import { SavingsRevealButton } from "@/components/SavingsRevealDialog";
 const ITEMS_PER_PAGE = 12;
 
 const Deals = () => {
+  const { tText } = useLanguage();
   const navigate = useNavigate();
   const { search } = useLocation();
   // Filter/query variants (?sort=…, ?page=…) must not be indexed separately —
@@ -188,17 +190,14 @@ const Deals = () => {
             {deals.length > 0 && (
               <Badge variant="secondary" className="px-4 py-2 text-sm font-bold">
                 <Sparkles className="w-4 h-4 mr-1" />
-                {deals.length} live fares
-              </Badge>
+                {deals.length} {tText(" live fares")}</Badge>
             )}
           </div>
 
-          <h1 className="text-4xl md:text-6xl font-black font-display">Live Flight Fares</h1>
+          <h1 className="text-4xl md:text-6xl font-black font-display">{tText("Live Flight Fares")}</h1>
 
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Real-time airline inventory on popular routes. Every fare below is a bookable live offer,
-            priced exactly as the airline is selling it right now.
-          </p>
+            {tText("Real-time airline inventory on popular routes. Every fare below is a bookable live offer, priced exactly as the airline is selling it right now.")}</p>
 
           <div className="flex justify-center pt-2">
             <SavingsRevealButton ctaHref="/deals#deals-grid" />
@@ -212,7 +211,7 @@ const Deals = () => {
               <div className="flex items-center justify-between mb-4 gap-4">
                 <div className="flex items-center gap-2">
                   <Filter className="w-5 h-5 text-muted-foreground" />
-                  <h2 className="font-bold text-lg">Filter Fares</h2>
+                  <h2 className="font-bold text-lg">{tText("Filter Fares")}</h2>
                 </div>
                 <Button
                   variant="ghost"
@@ -220,7 +219,7 @@ const Deals = () => {
                   onClick={() => setShowFilters((prev) => !prev)}
                   className="lg:hidden"
                 >
-                  {showFilters ? "Hide" : "Show"}
+                  {showFilters ? tText("Hide") : tText("Show")}
                 </Button>
               </div>
 
@@ -232,8 +231,7 @@ const Deals = () => {
                 <div className="space-y-3">
                   <Label className="text-sm font-semibold flex items-center gap-2">
                     <TrendingDown className="w-4 h-4" />
-                    Max price
-                  </Label>
+                    {tText("Max price")}</Label>
                   <Slider
                     min={0}
                     max={maxPrice}
@@ -245,12 +243,12 @@ const Deals = () => {
                     }}
                   />
                   <div className="text-sm text-muted-foreground">
-                    Up to {Math.ceil(effectiveCeiling)} {currency}
+                    {tText("Up to ")}{Math.ceil(effectiveCeiling)} {currency}
                   </div>
                 </div>
 
                 <div className="space-y-3">
-                  <Label className="text-sm font-semibold">Airline</Label>
+                  <Label className="text-sm font-semibold">{tText("Airline")}</Label>
                   <Select
                     value={selectedAirline}
                     onValueChange={(value) => {
@@ -259,10 +257,10 @@ const Deals = () => {
                     }}
                   >
                     <SelectTrigger className="bg-background">
-                      <SelectValue placeholder="All airlines" />
+                      <SelectValue placeholder={tText("All airlines")} />
                     </SelectTrigger>
                     <SelectContent className="bg-background z-50">
-                      <SelectItem value="all">All airlines</SelectItem>
+                      <SelectItem value="all">{tText("All airlines")}</SelectItem>
                       {airlines.map((airline) => (
                         <SelectItem key={airline} value={airline}>
                           {airline}
@@ -273,7 +271,7 @@ const Deals = () => {
                 </div>
 
                 <div className="space-y-3">
-                  <Label className="text-sm font-semibold">Destination</Label>
+                  <Label className="text-sm font-semibold">{tText("Destination")}</Label>
                   <Select
                     value={selectedDestination}
                     onValueChange={(value) => {
@@ -282,10 +280,10 @@ const Deals = () => {
                     }}
                   >
                     <SelectTrigger className="bg-background">
-                      <SelectValue placeholder="All destinations" />
+                      <SelectValue placeholder={tText("All destinations")} />
                     </SelectTrigger>
                     <SelectContent className="bg-background z-50 max-h-60">
-                      <SelectItem value="all">All destinations</SelectItem>
+                      <SelectItem value="all">{tText("All destinations")}</SelectItem>
                       {destinations.map((dest) => (
                         <SelectItem key={dest} value={dest}>
                           {dest}
@@ -296,7 +294,7 @@ const Deals = () => {
                 </div>
 
                 <div className="space-y-3">
-                  <Label className="text-sm font-semibold">Sort by</Label>
+                  <Label className="text-sm font-semibold">{tText("Sort by")}</Label>
                   <Select
                     value={sort}
                     onValueChange={(value) => {
@@ -308,17 +306,17 @@ const Deals = () => {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="bg-background z-50">
-                      <SelectItem value="price_asc">Price: Low → High</SelectItem>
-                      <SelectItem value="price_desc">Price: High → Low</SelectItem>
-                      <SelectItem value="date">Departure date</SelectItem>
-                      <SelectItem value="duration">Shortest flight</SelectItem>
-                      <SelectItem value="savings">Biggest saving</SelectItem>
+                      <SelectItem value="price_asc">{tText("Price: Low → High")}</SelectItem>
+                      <SelectItem value="price_desc">{tText("Price: High → Low")}</SelectItem>
+                      <SelectItem value="date">{tText("Departure date")}</SelectItem>
+                      <SelectItem value="duration">{tText("Shortest flight")}</SelectItem>
+                      <SelectItem value="savings">{tText("Biggest saving")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 <div className="space-y-3">
-                  <Label className="text-sm font-semibold">Stops</Label>
+                  <Label className="text-sm font-semibold">{tText("Stops")}</Label>
                   <Select
                     value={stopsFilter}
                     onValueChange={(value) => {
@@ -330,13 +328,12 @@ const Deals = () => {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="bg-background z-50">
-                      <SelectItem value="all">Any</SelectItem>
-                      <SelectItem value="nonstop">Nonstop only</SelectItem>
+                      <SelectItem value="all">{tText("Any")}</SelectItem>
+                      <SelectItem value="nonstop">{tText("Nonstop only")}</SelectItem>
                     </SelectContent>
                   </Select>
                   <Button variant="outline" onClick={resetFilters} className="w-full">
-                    Reset
-                  </Button>
+                    {tText("Reset")}</Button>
                 </div>
               </div>
             </div>
@@ -347,16 +344,14 @@ const Deals = () => {
         {deals.length > 0 && (
           <div className="mb-6 flex items-center justify-between gap-4">
             <p className="text-muted-foreground flex items-center gap-2">
-              Showing <span className="font-bold text-foreground">{paginatedDeals.length}</span> of{" "}
-              <span className="font-bold text-foreground">{visibleDeals.length}</span> live fares
-              {isFetching && (
+              {tText("Showing ")}<span className="font-bold text-foreground">{paginatedDeals.length}</span> {tText(" of")}{" "}
+              <span className="font-bold text-foreground">{visibleDeals.length}</span> {tText(" live fares")}{isFetching && (
                 <span className="inline-flex items-center gap-1 text-xs text-primary">
                   <RefreshCw className="w-3 h-3 animate-spin" />
-                  Updating…
-                </span>
+                  {tText("Updating…")}</span>
               )}
               {fromCache && !isFetching && (
-                <span className="text-xs text-muted-foreground/70">(cached)</span>
+                <span className="text-xs text-muted-foreground/70">{tText("(cached)")}</span>
               )}
             </p>
             <Button
@@ -367,8 +362,7 @@ const Deals = () => {
               className="gap-2"
             >
               <RefreshCw className={`w-4 h-4 ${isFetching ? "animate-spin" : ""}`} />
-              Refresh prices
-            </Button>
+              {tText("Refresh prices")}</Button>
           </div>
         )}
 
@@ -378,31 +372,28 @@ const Deals = () => {
         ) : error ? (
           <div className="text-center py-16 max-w-md mx-auto">
             <AlertCircle className="w-12 h-12 mx-auto mb-4 text-amber-500" />
-            <h2 className="text-xl font-bold mb-2">Unable to load flight deals</h2>
+            <h2 className="text-xl font-bold mb-2">{tText("Unable to load flight deals")}</h2>
             <p className="text-muted-foreground mb-6">{error}</p>
             <Button onClick={() => refetch()} disabled={isFetching} className="gap-2">
               <RefreshCw className={`w-4 h-4 ${isFetching ? "animate-spin" : ""}`} />
-              Try again
-            </Button>
+              {tText("Try again")}</Button>
           </div>
         ) : showEmptyState ? (
           <div className="text-center py-16">
             <Plane className="w-14 h-14 mx-auto mb-4 text-muted-foreground" />
-            <h2 className="text-xl font-bold mb-2">No flight deals available right now.</h2>
+            <h2 className="text-xl font-bold mb-2">{tText("No flight deals available right now.")}</h2>
             <p className="text-muted-foreground mb-6">
-              Live airline inventory changes constantly — please check back shortly.
-            </p>
+              {tText("Live airline inventory changes constantly — please check back shortly.")}</p>
             <Button onClick={() => refetch()} className="gap-2">
               <RefreshCw className="w-4 h-4" />
-              Try again
-            </Button>
+              {tText("Try again")}</Button>
           </div>
         ) : paginatedDeals.length === 0 ? (
           <div className="text-center py-12">
             <Plane className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
-            <h2 className="text-xl font-bold mb-2">No fares match your filters</h2>
-            <p className="text-muted-foreground mb-4">Try widening your search</p>
-            <Button onClick={resetFilters}>Reset filters</Button>
+            <h2 className="text-xl font-bold mb-2">{tText("No fares match your filters")}</h2>
+            <p className="text-muted-foreground mb-4">{tText("Try widening your search")}</p>
+            <Button onClick={resetFilters}>{tText("Reset filters")}</Button>
           </div>
         ) : (
           <>
@@ -427,8 +418,7 @@ const Deals = () => {
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   disabled={currentPage === 1}
                 >
-                  Previous
-                </Button>
+                  {tText("Previous")}</Button>
                 <div className="flex items-center gap-2">
                   {Array.from({ length: Math.min(5, totalPages) }, (_, i) => i + 1).map((pageNum) => (
                     <Button
@@ -446,8 +436,7 @@ const Deals = () => {
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                   disabled={currentPage === totalPages}
                 >
-                  Next
-                </Button>
+                  {tText("Next")}</Button>
               </div>
             )}
           </>

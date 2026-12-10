@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -49,6 +50,7 @@ export default function FlightFilters({
   onReset,
   resultCount,
 }: Props) {
+  const { tText } = useLanguage();
   const toggle = <T,>(list: T[], value: T): T[] =>
     list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
 
@@ -57,31 +59,30 @@ export default function FlightFilters({
       <CardContent className="p-4 space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="font-semibold">Filters</h2>
-            <p className="text-xs text-muted-foreground">{resultCount} flights match</p>
+            <h2 className="font-semibold">{tText("Filters")}</h2>
+            <p className="text-xs text-muted-foreground">{tText("{count} flights match", { count: resultCount })}</p>
           </div>
           <Button variant="ghost" size="sm" onClick={onReset}>
-            Reset
-          </Button>
+            {tText("Reset")}</Button>
         </div>
 
         <div className="space-y-2">
-          <Label className="text-sm">Stops</Label>
+          <Label className="text-sm">{tText("Stops")}</Label>
           {[0, 1, 2].map((s) => (
             <label key={s} className="flex items-center gap-2 text-sm cursor-pointer">
               <Checkbox
                 checked={filters.stops.includes(s)}
                 onCheckedChange={() => onChange({ ...filters, stops: toggle(filters.stops, s) })}
-                aria-label={stopLabels[s]}
+                aria-label={tText(stopLabels[s])}
               />
-              {stopLabels[s]}
+              {tText(stopLabels[s])}
             </label>
           ))}
         </div>
 
         {airlines.length > 0 && (
           <div className="space-y-2">
-            <Label className="text-sm">Airlines</Label>
+            <Label className="text-sm">{tText("Airlines")}</Label>
             <div className="max-h-52 overflow-y-auto space-y-2 pr-1">
               {airlines.map((a) => (
                 <label key={a.code} className="flex items-center justify-between gap-2 text-sm cursor-pointer">
@@ -106,15 +107,15 @@ export default function FlightFilters({
 
         {cabins.length > 1 && (
           <div className="space-y-2">
-            <Label className="text-sm">Cabin class</Label>
+            <Label className="text-sm">{tText("Cabin class")}</Label>
             {cabins.map((c) => (
               <label key={c} className="flex items-center gap-2 text-sm cursor-pointer">
                 <Checkbox
                   checked={filters.cabins.includes(c)}
                   onCheckedChange={() => onChange({ ...filters, cabins: toggle(filters.cabins, c) })}
-                  aria-label={cabinLabel(c)}
+                  aria-label={tText(cabinLabel(c))}
                 />
-                {cabinLabel(c)}
+                {tText(cabinLabel(c))}
               </label>
             ))}
           </div>
@@ -122,7 +123,7 @@ export default function FlightFilters({
 
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <Label className="text-sm">Max price</Label>
+            <Label className="text-sm">{tText("Max price")}</Label>
             <span className="text-xs text-muted-foreground">
               {formatMoney(String(filters.maxPrice), currency)}
             </span>
@@ -133,13 +134,13 @@ export default function FlightFilters({
             step={1}
             value={[filters.maxPrice]}
             onValueChange={([v]) => onChange({ ...filters, maxPrice: v })}
-            aria-label="Maximum price"
+            aria-label={tText("Maximum price")}
           />
         </div>
 
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <Label className="text-sm">Departure time</Label>
+            <Label className="text-sm">{tText("Departure time")}</Label>
             <span className="text-xs text-muted-foreground">
               {minutesToLabel(filters.departureWindow[0])} – {minutesToLabel(filters.departureWindow[1])}
             </span>
@@ -152,13 +153,13 @@ export default function FlightFilters({
             onValueChange={(v) =>
               onChange({ ...filters, departureWindow: [v[0], v[1]] as [number, number] })
             }
-            aria-label="Departure time range"
+            aria-label={tText("Departure time range")}
           />
         </div>
 
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <Label className="text-sm">Arrival time</Label>
+            <Label className="text-sm">{tText("Arrival time")}</Label>
             <span className="text-xs text-muted-foreground">
               {minutesToLabel(filters.arrivalWindow[0])} – {minutesToLabel(filters.arrivalWindow[1])}
             </span>
@@ -169,20 +170,19 @@ export default function FlightFilters({
             step={15}
             value={filters.arrivalWindow}
             onValueChange={(v) => onChange({ ...filters, arrivalWindow: [v[0], v[1]] as [number, number] })}
-            aria-label="Arrival time range"
+            aria-label={tText("Arrival time range")}
           />
         </div>
 
         <div className="space-y-2">
-          <Label className="text-sm">Baggage</Label>
+          <Label className="text-sm">{tText("Baggage")}</Label>
           <label className="flex items-center gap-2 text-sm cursor-pointer">
             <Checkbox
               checked={filters.checkedBagOnly}
               onCheckedChange={(v) => onChange({ ...filters, checkedBagOnly: Boolean(v) })}
-              aria-label="Checked bag included"
+              aria-label={tText("Checked bag included")}
             />
-            Checked bag included
-          </label>
+            {tText("Checked bag included")}</label>
         </div>
       </CardContent>
     </Card>

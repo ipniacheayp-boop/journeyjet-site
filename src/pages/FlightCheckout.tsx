@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import Header from "@/components/Header";
@@ -62,6 +63,7 @@ const duration = (iso: string | null) =>
   iso ? iso.replace("PT", "").replace("H", "h ").replace("M", "m").toLowerCase() : "—";
 
 const FlightCheckout = () => {
+  const { tText } = useLanguage();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { user } = useAuth();
@@ -497,8 +499,8 @@ const FlightCheckout = () => {
           {(slice.fare_brand_name || slice.conditions.refund_before_departure) && (
             <p className="mt-3 text-xs text-muted-foreground">
               {slice.fare_brand_name ? `${slice.fare_brand_name} · ` : ""}
-              {slice.conditions.refund_before_departure?.allowed ? "Refundable before departure" : "Non-refundable"} ·{" "}
-              {slice.conditions.change_before_departure?.allowed ? "Changes allowed" : "No changes"}
+              {slice.conditions.refund_before_departure?.allowed ? tText("Refundable before departure") : tText("Non-refundable")} ·{" "}
+              {slice.conditions.change_before_departure?.allowed ? tText("Changes allowed") : tText("No changes")}
             </p>
           )}
         </div>
@@ -509,11 +511,11 @@ const FlightCheckout = () => {
   const priceBreakdown = offer && (
     <Card className="border-border">
       <CardHeader className="pb-3">
-        <CardTitle className="text-lg">Price breakdown</CardTitle>
+        <CardTitle className="text-lg">{tText("Price breakdown")}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-2 text-sm">
         <div className="flex justify-between">
-          <span className="text-muted-foreground">Base fare</span>
+          <span className="text-muted-foreground">{tText("Base fare")}</span>
           <span>{money(offer.base_amount, offer.base_currency ?? offer.total_currency)}</span>
         </div>
         <div className="flex justify-between">
@@ -521,7 +523,7 @@ const FlightCheckout = () => {
           <span>{money(offer.tax_amount, offer.tax_currency ?? offer.total_currency)}</span>
         </div>
         <div className="flex justify-between text-muted-foreground">
-          <span>Travellers</span>
+          <span>{tText("Travellers")}</span>
           <span>{offer.passengers.length}</span>
         </div>
         <Separator className="my-2" />
@@ -530,7 +532,7 @@ const FlightCheckout = () => {
           <span>{money(offer.total_amount, offer.total_currency)}</span>
         </div>
         {hotelSelected && <>
-          <div className="flex justify-between gap-3"><span>Hotel charges{hotelIsEstimate ? " (estimate)" : ""}</span><span>{money(hotelAmount, hotelCurrency)}</span></div>
+          <div className="flex justify-between gap-3"><span>{tText("Hotel charges")}{hotelIsEstimate ? tText(" (estimate)") : ""}</span><span>{money(hotelAmount, hotelCurrency)}</span></div>
           <Separator />
           {combinedCheckoutTotal(payableAmount, offer.total_currency ?? "", hotelAmount, hotelCurrency) !== null && <div className="flex justify-between gap-3 font-semibold"><span>{hotelIsEstimate ? "Combined estimate" : "Combined total"}</span><span>{money(combinedCheckoutTotal(payableAmount, offer.total_currency ?? "", hotelAmount, hotelCurrency), hotelCurrency)}</span></div>}
           <p className="text-xs text-muted-foreground">{hotelIsEstimate ? "Only flight charges are payable by card. Google Places does not provide a confirmed hotel rate or reservation; the hotel estimate is not charged." : "Two separate payments: flight first, then hotel charges in this checkout. Hotel price and availability are checked before payment."}</p>
@@ -558,18 +560,18 @@ const FlightCheckout = () => {
       <main className="container mx-auto px-4 pb-8 pt-24 md:pt-36 max-w-5xl">
         <Button variant="ghost" size="sm" className="mb-4" disabled={submitting || paymentStarted} onClick={() => step > 0 && step < 3 ? setStep(step - 1) : step === 0 && hotelStepComplete ? setHotelStepComplete(false) : navigate("/flights")}>
           <ArrowLeft className="w-4 h-4 mr-2" aria-hidden="true" />
-          {(step > 0 && step < 3) || (step === 0 && hotelStepComplete) ? "Back to previous step" : "Back to flight search"}
+          {(step > 0 && step < 3) || (step === 0 && hotelStepComplete) ? tText("Back to previous step") : tText("Back to flight search")}
         </Button>
         {step < 3 && !paymentStarted && <Button variant="ghost" size="sm" onClick={() => {
           if (!window.confirm("Cancel this checkout and clear your traveller details?")) return;
           clearCheckoutDraft(sessionStorage, offerId);
           try { sessionStorage.removeItem("selectedOffer"); localStorage.removeItem("selectedOffer"); } catch { /* non-fatal */ }
           navigate("/flights");
-        }}>Cancel checkout</Button>}
-        {storageWarning && <Alert className="mb-4"><AlertDescription>Your browser cannot save checkout details. Keep this tab open until your booking is complete.</AlertDescription></Alert>}
+        }}>{tText("Cancel checkout")}</Button>}
+        {storageWarning && <Alert className="mb-4"><AlertDescription>{tText("Your browser cannot save checkout details. Keep this tab open until your booking is complete.")}</AlertDescription></Alert>}
 
         <h1 className="text-2xl md:text-3xl font-bold mb-6">
-          {step === 3 ? "Your flight is confirmed" : "Complete your flight booking"}
+          {step === 3 ? tText("Your flight is confirmed") : tText("Complete your flight booking")}
         </h1>
 
         <BookingStepper currentStep={showingHotel ? 0 : step + 1} steps={hotelSelected ? ["Hotel", "Travellers", "Review", "Flight payment", "Hotel payment"] : STEPS} />
@@ -579,35 +581,34 @@ const FlightCheckout = () => {
             <Skeleton className="h-24 w-full" /><Skeleton className="h-48 w-full" />
             <p className="flex items-center gap-2 text-muted-foreground">
             <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
-            Checking live availability and price…
-            </p>
+            {tText("Checking live availability and price…")}</p>
           </div>
         )}
 
         {!loading && loadError && !order && !paymentStarted && (
           <Alert variant="destructive" className="mb-6">
             <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-            <AlertTitle>{expired ? "Fare expired" : "Flight unavailable"}</AlertTitle>
+            <AlertTitle>{expired ? tText("Fare expired") : tText("Flight unavailable")}</AlertTitle>
             <AlertDescription className="space-y-3">
-              <p>{loadError}</p>
+              <p>{tText(loadError)}</p>
               <div className="flex gap-2">
-                <Button size="sm" onClick={() => navigate("/flights")}>Search flights again</Button>
-                <Button size="sm" variant="outline" onClick={loadOffer}>Retry</Button>
+                <Button size="sm" onClick={() => navigate("/flights")}>{tText("Search flights again")}</Button>
+                <Button size="sm" variant="outline" onClick={loadOffer}>{tText("Retry")}</Button>
               </div>
             </AlertDescription>
           </Alert>
         )}
 
-        {paymentStarted && (loadError || !offer) && step < 3 && <Alert className="mb-6"><AlertTitle>Checking your booking</AlertTitle><AlertDescription>{orderError || "Your payment result is being verified. Do not pay again."}<Button className="mt-3" variant="outline" disabled={verifying} onClick={() => void verifyPendingBooking()}>Check booking status</Button></AlertDescription></Alert>}
+        {paymentStarted && (loadError || !offer) && step < 3 && <Alert className="mb-6"><AlertTitle>{tText("Checking your booking")}</AlertTitle><AlertDescription>{orderError || "Your payment result is being verified. Do not pay again."}<Button className="mt-3" variant="outline" disabled={verifying} onClick={() => void verifyPendingBooking()}>{tText("Check booking status")}</Button></AlertDescription></Alert>}
         {!loading && offer && (!loadError || paymentStarted) && step < 3 && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 space-y-6">
               {priceChange && (
                 <Alert>
                   <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-                  <AlertTitle>The airline updated this fare</AlertTitle>
+                  <AlertTitle>{tText("The airline updated this fare")}</AlertTitle>
                   <AlertDescription>
-                    The price changed from {money(priceChange.from, offer.total_currency)} to{" "}
+                    The price changed from {money(priceChange.from, offer.total_currency)} {tText(" to")}{" "}
                     {money(priceChange.to, offer.total_currency)}. You&apos;ll only be charged the new total shown here.
                   </AlertDescription>
                 </Alert>
@@ -630,7 +631,7 @@ const FlightCheckout = () => {
                   {formError && (
                     <Alert variant="destructive">
                       <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-                      <AlertDescription>{formError}</AlertDescription>
+                      <AlertDescription>{tText(formError)}</AlertDescription>
                     </Alert>
                   )}
                   <DuffelPassengerForm
@@ -645,8 +646,7 @@ const FlightCheckout = () => {
                     onAcceptedTermsChange={setAcceptedTerms}
                   />
                   <Button size="lg" className="w-full" onClick={goToReview}>
-                    Review booking
-                  </Button>
+                    {tText("Review booking")}</Button>
                 </>
               )}
 
@@ -656,15 +656,14 @@ const FlightCheckout = () => {
                     <CardHeader className="pb-3">
                       <CardTitle className="text-lg flex items-center gap-2">
                         <Plane className="w-4 h-4" aria-hidden="true" />
-                        Your itinerary
-                      </CardTitle>
+                        {tText("Your itinerary")}</CardTitle>
                     </CardHeader>
                     <CardContent>{itinerary}</CardContent>
                   </Card>
 
                   <Card className="border-border">
                     <CardHeader className="pb-3">
-                      <CardTitle className="text-lg">Travellers</CardTitle>
+                      <CardTitle className="text-lg">{tText("Travellers")}</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-2 text-sm">
                       {passengers.map((p, i) => (
@@ -685,29 +684,27 @@ const FlightCheckout = () => {
                     </CardContent>
                   </Card>
 
-                  {hotelSelected && <Card><CardHeader><CardTitle className="text-lg">Selected hotel</CardTitle></CardHeader><CardContent className="space-y-2 text-sm">
+                  {hotelSelected && <Card><CardHeader><CardTitle className="text-lg">{tText("Selected hotel")}</CardTitle></CardHeader><CardContent className="space-y-2 text-sm">
                     <p className="font-medium">{hotelSelected.hotel?.name}</p>
                     <p>{hotelUpsellData?.checkInDate} → {hotelUpsellData?.checkOutDate} · {hotelUpsellData?.rooms} room(s)</p>
-                    <p>Hotel charges{hotelIsEstimate ? " (estimate)" : ""}: {money(hotelAmount, hotelCurrency)} · {hotelIsEstimate ? "Not included in the card payment" : "Paid in the next checkout stage after flight confirmation"}</p>
-                    <Button variant="outline" onClick={() => { setStep(0); setHotelStepComplete(false); }}>Change hotel</Button>
+                    <p>{tText("Hotel charges")}{hotelIsEstimate ? tText(" (estimate)") : ""}: {money(hotelAmount, hotelCurrency)} · {hotelIsEstimate ? tText("Not included in the card payment") : tText("Paid in the next checkout stage after flight confirmation")}</p>
+                    <Button variant="outline" onClick={() => { setStep(0); setHotelStepComplete(false); }}>{tText("Change hotel")}</Button>
                   </CardContent></Card>}
                   <div className="flex flex-col sm:flex-row gap-3">
                     <Button variant="outline" className="sm:w-auto" onClick={() => setStep(0)}>
-                      Edit traveller details
-                    </Button>
+                      {tText("Edit traveller details")}</Button>
                     <Button
                       size="lg"
                       className="flex-1"
                       disabled={!payableAmount || checkingPrice}
                       onClick={() => void preparePayment()}
                     >
-                      {checkingPrice ? "Checking current fare…" : "Continue to payment"}
+                      {checkingPrice ? tText("Checking current fare…") : tText("Continue to payment")}
                     </Button>
                   </div>
                   {!payableAmount && (
                     <p className="text-sm text-destructive">
-                      We couldn't confirm the fare for this flight. Please search again and reselect it.
-                    </p>
+                      {tText("We couldn't confirm the fare for this flight. Please search again and reselect it.")}</p>
                   )}
                 </>
               )}
@@ -718,14 +715,13 @@ const FlightCheckout = () => {
                     <CardContent className="p-6 space-y-4 text-center">
                       <Loader2 className="w-8 h-8 animate-spin mx-auto text-primary" aria-hidden="true" />
                       <div>
-                        <h2 className="font-semibold text-lg">Verifying with the airline</h2>
+                        <h2 className="font-semibold text-lg">{tText("Verifying with the airline")}</h2>
                         <p className="text-sm text-muted-foreground mt-1">
-                          Duffel may take longer to return the final order status. Do not submit payment again.
-                        </p>
+                          {tText("Duffel may take longer to return the final order status. Do not submit payment again.")}</p>
                       </div>
-                      {orderError && <p className="text-sm text-muted-foreground">{orderError}</p>}
+                      {orderError && <p className="text-sm text-muted-foreground">{tText(orderError)}</p>}
                       <Button type="button" variant="outline" disabled={verifying} onClick={() => void verifyPendingBooking()}>
-                        {verifying ? "Checking…" : "Check booking status"}
+                        {verifying ? tText("Checking…") : tText("Check booking status")}
                       </Button>
                     </CardContent>
                   </Card>
@@ -748,8 +744,7 @@ const FlightCheckout = () => {
                 ) : (
                   <Card className="border-destructive/40">
                     <CardContent className="p-6 text-sm text-destructive">
-                      This fare no longer has a valid price. Please search again and reselect your flight.
-                    </CardContent>
+                      {tText("This fare no longer has a valid price. Please search again and reselect your flight.")}</CardContent>
                   </Card>
                 )
               )}
@@ -760,7 +755,7 @@ const FlightCheckout = () => {
               {step !== 1 && (
                 <Card className="border-border">
                   <CardHeader className="pb-3">
-                    <CardTitle className="text-lg">Flight summary</CardTitle>
+                    <CardTitle className="text-lg">{tText("Flight summary")}</CardTitle>
                   </CardHeader>
                   <CardContent>{itinerary}</CardContent>
                 </Card>
@@ -775,17 +770,17 @@ const FlightCheckout = () => {
             <Card className="border-primary/30">
               <CardContent className="pt-6 text-center space-y-3">
                 <CheckCircle2 className="w-12 h-12 text-primary mx-auto" aria-hidden="true" />
-                <h2 className="text-xl font-semibold">Booking confirmed{order?.documents.some(d => d.type === "electronic_ticket") ? " and ticketed" : ""}</h2>
+                <h2 className="text-xl font-semibold">{tText("Booking confirmed")}{order?.documents.some(d => d.type === "electronic_ticket") ? tText(" and ticketed") : ""}</h2>
                 <p className="text-muted-foreground">
                   Booking contact: {contact.email || "See your booking details"}. Contact support if your confirmation email has not arrived.
                 </p>
                 <div className="inline-flex flex-col items-center rounded-2xl bg-muted px-6 py-4">
-                  <span className="text-xs uppercase tracking-wide text-muted-foreground">Airline booking reference (PNR)</span>
+                  <span className="text-xs uppercase tracking-wide text-muted-foreground">{tText("Airline booking reference (PNR)")}</span>
                   <span className="text-2xl font-bold tracking-widest">{bookingRef ?? "—"}</span>
                 </div>
                 {order?.owner?.name && (
                   <p className="text-sm text-muted-foreground">
-                    Operated by {order.owner.name}. Use this reference for airline check-in.
+                    {tText("Operated by ")}{order.owner.name}. Use this reference for airline check-in.
                   </p>
                 )}
               </CardContent>
@@ -794,7 +789,7 @@ const FlightCheckout = () => {
             {order && (
               <Card className="border-border">
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-lg">Ticketed itinerary</CardTitle>
+                  <CardTitle className="text-lg">{tText("Ticketed itinerary")}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3 text-sm">
                   {order.slices.map((slice, si) => (
@@ -813,26 +808,24 @@ const FlightCheckout = () => {
                   ))}
                   <Separator />
                   <div className="flex justify-between font-semibold">
-                    <span>Flight charges paid</span>
+                    <span>{tText("Flight charges paid")}</span>
                     <span>{money(order.total_amount, order.total_currency)}</span>
                   </div>
                 </CardContent>
               </Card>
             )}
-            {hotelCheckout && <section className="space-y-4" aria-label="Hotel payment">
-              <p className="text-sm text-muted-foreground">Your flight is confirmed. Complete the separate hotel payment below. The hotel is not booked or charged yet; supplier confirmation is separate.</p>
+            {hotelCheckout && <section className="space-y-4" aria-label={tText("Hotel payment")}>
+              <p className="text-sm text-muted-foreground">{tText("Your flight is confirmed. Complete the separate hotel payment below. The hotel is not booked or charged yet; supplier confirmation is separate.")}</p>
               <Suspense fallback={<Skeleton className="h-72 w-full" />}><HotelBookingPayment embeddedHotel={hotelCheckout} /></Suspense>
             </section>}
-            {hotelSelected && hotelIsEstimate && <Alert><AlertTitle>Hotel reservation not confirmed</AlertTitle><AlertDescription>{hotelSelected.hotel?.name}: the Google Places price is an estimate, not a bookable rate. No hotel payment was taken.</AlertDescription></Alert>}
+            {hotelSelected && hotelIsEstimate && <Alert><AlertTitle>{tText("Hotel reservation not confirmed")}</AlertTitle><AlertDescription>{hotelSelected.hotel?.name}: the Google Places price is an estimate, not a bookable rate. No hotel payment was taken.</AlertDescription></Alert>}
 
             <div className="flex flex-col sm:flex-row gap-3">
               <Button variant="outline" className="flex-1" onClick={() => window.print()}>
                 <Printer className="w-4 h-4 mr-2" aria-hidden="true" />
-                Print / save as PDF
-              </Button>
+                {tText("Print / save as PDF")}</Button>
               <Button className="flex-1" onClick={() => navigate("/my-bookings")}>
-                View my bookings
-              </Button>
+                {tText("View my bookings")}</Button>
             </div>
           </div>
         )}

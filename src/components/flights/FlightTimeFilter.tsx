@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Sunrise, Sun, Sunset, Moon } from "lucide-react";
@@ -30,6 +31,7 @@ export function getTimeSlot(dateStr: string): TimeSlot {
 }
 
 export function FlightTimeFilter({ selected, onSelect, counts }: FlightTimeFilterProps) {
+  const { tText } = useLanguage();
   return (
     <div className="flex flex-wrap gap-2 mb-6">
       {timeSlots.map(({ key, label, range, icon: Icon }) => (
@@ -41,8 +43,8 @@ export function FlightTimeFilter({ selected, onSelect, counts }: FlightTimeFilte
           className="gap-1.5"
         >
           {Icon && <Icon className="w-4 h-4" />}
-          {label}
-          {range && <span className="text-xs opacity-70">({range})</span>}
+          {tText(label)}
+          {range && <span className="text-xs opacity-70">({tText(range)})</span>}
           <Badge variant="secondary" className="ml-1 text-xs px-1.5 py-0">
             {counts[key]}
           </Badge>

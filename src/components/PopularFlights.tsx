@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { motion } from "framer-motion";
 import { ArrowRight, Plane } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -109,8 +110,9 @@ const itemVariants = {
 };
 
 const PopularFlights = () => {
+  const { tText } = useLanguage();
   return (
-    <section className="py-16 md:py-20 bg-slate-50 dark:bg-slate-950/60" aria-label="Popular flight routes">
+    <section className="py-16 md:py-20 bg-slate-50 dark:bg-slate-950/60" aria-label={tText("Popular flight routes")}>
       <div className="container mx-auto px-4">
         <div className="mb-14 md:mb-20 pb-10 border-b border-border">
           <motion.div
@@ -120,8 +122,7 @@ const PopularFlights = () => {
             transition={{ duration: 0.5 }}
           >
             <p className="text-center text-[11px] font-semibold text-muted-foreground/70 uppercase tracking-widest mb-6">
-              Compare flights across 500+ airlines, including
-            </p>
+              {tText("Compare flights across 500+ airlines, including")}</p>
             <div className="group flex flex-wrap justify-center items-center gap-x-10 gap-y-8 md:gap-x-14 opacity-80 ">
               {airlines.map((airline) => (
                 <div key={airline.name} className="flex items-center justify-center">
@@ -141,16 +142,16 @@ const PopularFlights = () => {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
           <div>
-            <p className="text-xs font-semibold text-primary uppercase tracking-widest mb-1">Trending Now</p>
-            <h2 className="text-2xl md:text-3xl font-bold text-foreground">Popular US Flight Routes</h2>
-            <p className="text-muted-foreground mt-1 text-sm">Prices from one-way fares. Updated daily.</p>
+            <p className="text-xs font-semibold text-primary uppercase tracking-widest mb-1">{tText("Trending Now")}</p>
+            <h2 className="text-2xl md:text-3xl font-bold text-foreground">{tText("Popular US Flight Routes")}</h2>
+            <p className="text-muted-foreground mt-1 text-sm">{tText("Prices from one-way fares. Updated daily.")}</p>
           </div>
           <Link
             to="/deals"
             title="View all travel deals on Tripile — flights, hotels & more"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary/80 transition-colors shrink-0"
           >
-            View all deals <ArrowRight className="w-4 h-4" />
+            {tText("View all deals ")}<ArrowRight className="w-4 h-4" />
           </Link>
         </div>
 
@@ -179,7 +180,7 @@ const PopularFlights = () => {
                   <span
                     className={`${route.tagColor} text-white text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wide`}
                   >
-                    {route.tag}
+                    {tText(route.tag)}
                   </span>
                   <Plane className="w-4 h-4 text-muted-foreground" />
                 </div>
@@ -194,7 +195,7 @@ const PopularFlights = () => {
                     <div className="w-full h-px bg-border relative">
                       <div className="absolute inset-y-[-3px] left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-primary/60" />
                     </div>
-                    <span className="text-[10px] text-muted-foreground">one-way</span>
+                    <span className="text-[10px] text-muted-foreground">{tText("one-way")}</span>
                   </div>
                   <div className="text-center">
                     <div className="text-lg font-extrabold text-foreground">{route.toCode}</div>
@@ -205,11 +206,11 @@ const PopularFlights = () => {
                 {/* Price + CTA */}
                 <div className="flex items-center justify-between">
                   <div>
-                    <span className="text-[10px] text-muted-foreground block">From</span>
+                    <span className="text-[10px] text-muted-foreground block">{tText("From")}</span>
                     <span className="text-2xl font-extrabold text-primary">{route.price}</span>
                   </div>
                   <span className="text-xs font-semibold text-primary group-hover:underline flex items-center gap-1">
-                    Search <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+                    {tText("Search ")}<ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
                   </span>
                 </div>
               </Link>

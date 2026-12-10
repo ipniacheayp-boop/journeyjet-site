@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Loader2, MailCheck } from "lucide-react";
@@ -12,6 +13,7 @@ import { useAuth } from "@/contexts/AuthContext";
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const ForgotPassword = () => {
+  const { tText } = useLanguage();
   const { sendPasswordReset } = useAuth();
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -33,7 +35,7 @@ const ForgotPassword = () => {
     try {
       await sendPasswordReset(email);
       setSubmitted(true);
-      toast.success("Password reset email sent.");
+      toast.success(tText("Password reset email sent."));
     } catch (err: any) {
       toast.error(err?.message || "Could not send reset email. Try again.");
     } finally {
@@ -50,14 +52,13 @@ const ForgotPassword = () => {
         noIndex
       />
       <AuthLayout
-        title="Reset your password"
+        title={tText("Reset your password")}
         subtitle="Enter your account email and we'll send you a secure reset link."
         footer={
           <>
-            Remembered your password?{" "}
+            {tText("Remembered your password?")}{" "}
             <Link to="/auth/signin" className="font-semibold text-primary hover:underline">
-              Sign in
-            </Link>
+              {tText("Sign in")}</Link>
           </>
         }
       >
@@ -67,17 +68,16 @@ const ForgotPassword = () => {
               <MailCheck className="h-6 w-6" />
             </div>
             <p className="text-sm text-slate-700 dark:text-slate-300">
-              We sent a password reset link to <strong>{email}</strong>. Check your inbox and follow the link to set a new
-              password.
+              {tText("We sent a password reset link to {email}. Check your inbox and follow the link to set a new password.", { email })}
             </p>
             <Button asChild variant="outline" className="w-full">
-              <Link to="/auth/signin">Back to sign in</Link>
+              <Link to="/auth/signin">{tText("Back to sign in")}</Link>
             </Button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4" noValidate>
             <div className="space-y-1.5">
-              <Label htmlFor="forgot-email">Email</Label>
+              <Label htmlFor="forgot-email">{tText("Email")}</Label>
               <Input
                 id="forgot-email"
                 type="email"
@@ -88,13 +88,12 @@ const ForgotPassword = () => {
                 disabled={submitting}
                 aria-invalid={!!error}
               />
-              {error ? <p className="text-xs text-destructive">{error}</p> : null}
+              {error ? <p className="text-xs text-destructive">{tText(error)}</p> : null}
             </div>
 
             <Button type="submit" className="w-full" disabled={submitting}>
               {submitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              Send reset link
-            </Button>
+              {tText("Send reset link")}</Button>
           </form>
         )}
       </AuthLayout>

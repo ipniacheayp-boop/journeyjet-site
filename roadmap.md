@@ -11,3 +11,8 @@
 - [ ] Make tripile.com the primary address and redirect www.tripile.com to it: blocked on changing the existing opposite redirect in Vercel Project Settings → Domains.
 - [x] Align the homepage’s server-delivered and browser-rendered content; prerender, build, no-JavaScript, search, and browser checks passed.
 - [ ] Deploy and verify the homepage correction on tripile.com: blocked on Vercel production access; no Vercel login, token, project link, or deployment workflow is available here.
+
+- [x] Repair shared EN/ES state, persistence, fallback and translation mappings.
+- [x] Expand authored Spanish translations across navigation, homepage, search, deals, coupons, account forms and chatbot controls.
+- [x] Verify EN/ES switching, navigation, refresh, search-state preservation, chatbot controls and main-page headings in the browser.
+- [ ] Verify actual paid checkout, 3DS/provider-hosted fields and chatbot responses in both languages: blocked on approved live payment testing and a bookable hotel rate.

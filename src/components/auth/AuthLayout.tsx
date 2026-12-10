@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -11,6 +12,7 @@ interface AuthLayoutProps {
 }
 
 const AuthLayout = ({ title, subtitle, footer, children }: AuthLayoutProps) => {
+  const { tText } = useLanguage();
   return (
     <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-slate-50 via-white to-blue-50/40 dark:from-slate-950 dark:via-slate-950 dark:to-slate-900">
       <div className="pointer-events-none absolute -top-32 -left-32 h-80 w-80 rounded-full bg-blue-500/15 blur-[120px]" />
@@ -19,15 +21,14 @@ const AuthLayout = ({ title, subtitle, footer, children }: AuthLayoutProps) => {
 
       <div className="relative z-10 flex min-h-screen flex-col">
         <header className="container mx-auto flex items-center justify-between px-4 py-5">
-          <Link to="/" className="flex items-center gap-2" aria-label="Tripile home">
+          <Link to="/" className="flex items-center gap-2" aria-label={tText("Tripile home")}>
             <img src={tripileLogo} alt="Tripile travel logo" className="h-8 w-auto" loading="eager" decoding="async" />
           </Link>
           <Link
             to="/"
             className="text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
           >
-            Back to site
-          </Link>
+            {tText("Back to site")}</Link>
         </header>
 
         <main className="container mx-auto flex flex-1 items-center justify-center px-4 py-10">
@@ -39,10 +40,10 @@ const AuthLayout = ({ title, subtitle, footer, children }: AuthLayoutProps) => {
           >
             <div className="mb-6 text-center">
               <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
-                {title}
+                {tText(title)}
               </h1>
               {subtitle ? (
-                <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{subtitle}</p>
+                <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{tText(subtitle)}</p>
               ) : null}
             </div>
 

@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { Helmet } from "react-helmet";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -34,6 +35,7 @@ const defaultFilters = (maxPrice: number): FlightFilterState => ({
 });
 
 export default function FlightSearchLive() {
+  const { tText } = useLanguage();
   const navigate = useNavigate();
   const searchGeneration = useRef(0);
   const [searchParams] = useSearchParams();
@@ -216,20 +218,17 @@ export default function FlightSearchLive() {
       <main className="flex-1">
         <section className="bg-muted/40 border-b border-border">
           <div className="container mx-auto px-4 py-8" ref={formRef}>
-            <nav aria-label="Breadcrumb" className="text-xs text-muted-foreground mb-3">
+            <nav aria-label={tText("Breadcrumb")} className="text-xs text-muted-foreground mb-3">
               <Link to="/" className="hover:text-primary">
-                Home
-              </Link>{" "}
+                {tText("Home")}</Link>{" "}
               /{" "}
               <Link to="/flights" className="hover:text-primary">
-                Flights
-              </Link>{" "}
-              / <span className="text-foreground">Live search</span>
+                {tText("Flights")}</Link>{" "}
+              / <span className="text-foreground">{tText("Live search")}</span>
             </nav>
-            <h1 className="text-2xl sm:text-3xl font-bold mb-1">Live Flight Search</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold mb-1">{tText("Live Flight Search")}</h1>
             <p className="text-sm text-muted-foreground mb-5">
-              Real-time airline availability, fares, baggage and fare rules.
-            </p>
+              {tText("Real-time airline availability, fares, baggage and fare rules.")}</p>
             <FlightSearchForm
               loading={loading}
               initial={{

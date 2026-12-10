@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -35,9 +36,10 @@ const sortOptions: Array<{ value: SortKey; label: string }> = [
 ];
 
 function LoadingSkeleton() {
+  const { tText } = useLanguage();
   return (
     <div className="space-y-4" aria-live="polite">
-      <p className="text-sm text-muted-foreground">Searching available flights…</p>
+      <p className="text-sm text-muted-foreground">{tText("Searching available flights…")}</p>
       {[0, 1, 2, 3].map((i) => (
         <Card key={i} className="border-border">
           <CardContent className="p-5 space-y-4">
@@ -74,6 +76,7 @@ export default function FlightResults({
   fastestId,
   hasSearched,
 }: Props) {
+  const { tText } = useLanguage();
   if (loading) return <LoadingSkeleton />;
 
   if (!hasSearched) {
@@ -81,10 +84,9 @@ export default function FlightResults({
       <Card className="border-dashed">
         <CardContent className="p-10 text-center space-y-2">
           <PlaneTakeoff className="w-8 h-8 mx-auto text-primary" aria-hidden="true" />
-          <h2 className="font-semibold">Search live flight fares</h2>
+          <h2 className="font-semibold">{tText("Search live flight fares")}</h2>
           <p className="text-sm text-muted-foreground">
-            Pick your airports, dates and passengers to see real-time availability and prices.
-          </p>
+            {tText("Pick your airports, dates and passengers to see real-time availability and prices.")}</p>
         </CardContent>
       </Card>
     );
@@ -95,14 +97,11 @@ export default function FlightResults({
       <Card className="border-border">
         <CardContent className="p-10 text-center space-y-3">
           <SearchX className="w-8 h-8 mx-auto text-muted-foreground" aria-hidden="true" />
-          <h2 className="text-lg font-semibold">No flights found</h2>
+          <h2 className="text-lg font-semibold">{tText("No flights found")}</h2>
           <p className="text-sm text-muted-foreground max-w-md mx-auto">
-            We couldn't find flights for this route and date. Try changing your dates, airports, or
-            filters.
-          </p>
+            {tText("We couldn't find flights for this route and date. Try changing your dates, airports, or filters.")}</p>
           <Button variant="outline" onClick={onModifySearch}>
-            Modify search
-          </Button>
+            {tText("Modify search")}</Button>
         </CardContent>
       </Card>
     );
@@ -112,12 +111,11 @@ export default function FlightResults({
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <p className="text-sm text-muted-foreground">
-          {offers.length} flight{offers.length > 1 ? "s" : ""} available
+          {tText("{count} flights available", { count: offers.length })}
         </p>
         <div className="flex items-center gap-2">
           <label htmlFor="flight-sort" className="text-sm text-muted-foreground">
-            Sort by
-          </label>
+            {tText("Sort by")}</label>
           <Select value={sort} onValueChange={(v) => onSortChange(v as SortKey)}>
             <SelectTrigger id="flight-sort" className="w-[190px] bg-background">
               <SelectValue />
@@ -125,7 +123,7 @@ export default function FlightResults({
             <SelectContent>
               {sortOptions.map((o) => (
                 <SelectItem key={o.value} value={o.value}>
-                  {o.label}
+                  {tText(o.label)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -141,9 +139,9 @@ export default function FlightResults({
           onViewDetails={onViewDetails}
           badge={
             offer.id === cheapestId
-              ? "Cheapest"
+              ? tText("Cheapest")
               : offer.id === fastestId
-                ? "Fastest"
+                ? tText("Fastest")
                 : null
           }
         />

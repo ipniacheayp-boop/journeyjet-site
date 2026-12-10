@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Loader2 } from "lucide-react";
@@ -25,6 +26,7 @@ const friendlyError = (message?: string) => {
 };
 
 const SignIn = () => {
+  const { tText } = useLanguage();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { user, loading: authLoading, signIn, signInWithGoogle } = useAuth();
@@ -60,9 +62,9 @@ const SignIn = () => {
     setSubmitting(true);
     try {
       await signIn({ email, password, rememberMe: remember });
-      toast.success("Welcome back!");
+      toast.success(tText("Welcome back!"));
     } catch (error: any) {
-      toast.error(friendlyError(error?.message));
+      toast.error(tText(friendlyError(error?.message)));
     } finally {
       requestPending.current = false;
       setSubmitting(false);
@@ -75,7 +77,7 @@ const SignIn = () => {
     try {
       await signInWithGoogle(`/auth/callback?next=${encodeURIComponent(next)}`);
     } catch (error: any) {
-      toast.error(friendlyError(error?.message));
+      toast.error(tText(friendlyError(error?.message)));
       setGoogleLoading(false);
     }
   };
@@ -89,17 +91,16 @@ const SignIn = () => {
         noIndex
       />
       <AuthLayout
-        title="Welcome back"
+        title={tText("Welcome back")}
         subtitle="Sign in to continue planning your next trip."
         footer={
           <>
-            Don&apos;t have an account?{" "}
+            {tText("Don't have an account?")}{" "}
             <Link
               to={`/auth/signup${next !== "/account" ? `?next=${encodeURIComponent(next)}` : ""}`}
               className="font-semibold text-primary hover:underline"
             >
-              Create account
-            </Link>
+              {tText("Create account")}</Link>
           </>
         }
       >
@@ -109,13 +110,12 @@ const SignIn = () => {
           <div className="relative">
             <Separator />
             <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-white px-2 text-xs uppercase tracking-widest text-slate-500 dark:bg-slate-900 dark:text-slate-400">
-              or
-            </span>
+              {tText("or")}</span>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4" noValidate>
             <div className="space-y-1.5">
-              <Label htmlFor="signin-email">Email</Label>
+              <Label htmlFor="signin-email">{tText("Email")}</Label>
               <Input
                 id="signin-email"
                 type="email"
@@ -127,16 +127,15 @@ const SignIn = () => {
                 aria-invalid={!!errors.email}
               />
               {errors.email ? (
-                <p className="text-xs text-destructive">{errors.email}</p>
+                <p className="text-xs text-destructive">{tText(errors.email)}</p>
               ) : null}
             </div>
 
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <Label htmlFor="signin-password">Password</Label>
+                <Label htmlFor="signin-password">{tText("Password")}</Label>
                 <Link to="/auth/forgot-password" className="text-xs font-medium text-primary hover:underline">
-                  Forgot password?
-                </Link>
+                  {tText("Forgot password?")}</Link>
               </div>
               <PasswordInput
                 id="signin-password"
@@ -149,19 +148,17 @@ const SignIn = () => {
                 aria-invalid={!!errors.password}
               />
               {errors.password ? (
-                <p className="text-xs text-destructive">{errors.password}</p>
+                <p className="text-xs text-destructive">{tText(errors.password)}</p>
               ) : null}
             </div>
 
             <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
               <Checkbox checked={remember} onCheckedChange={(value) => setRemember(value === true)} />
-              Remember me on this device
-            </label>
+              {tText("Remember me on this device")}</label>
 
             <Button type="submit" className="w-full" disabled={submitting || googleLoading || authLoading}>
               {submitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              Sign in
-            </Button>
+              {tText("Sign in")}</Button>
           </form>
         </div>
       </AuthLayout>

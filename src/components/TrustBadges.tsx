@@ -1,6 +1,8 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { Award, Shield, Users, Star } from "lucide-react";
 
 const TrustBadges = () => {
+  const { tText } = useLanguage();
   const stats = [
     {
       icon: Users,
@@ -76,12 +78,10 @@ const TrustBadges = () => {
         {/* Heading */}
         <div className="text-center mb-16 max-w-2xl mx-auto">
           <h2 id="trust-badges-title" className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white mb-4">
-            Trusted by Travelers
-          </h2>
+            {tText("Trusted by Travelers")}</h2>
 
           <p className="text-slate-600 dark:text-slate-400 text-lg">
-            Our commitment to security, reliability, and service excellence has earned the trust of travelers worldwide.
-          </p>
+            {tText("Our commitment to security, reliability, and service excellence has earned the trust of travelers worldwide.")}</p>
         </div>
 
         {/* Stats */}
@@ -117,7 +117,7 @@ const TrustBadges = () => {
 
                   {/* Label */}
                   <div className="text-[11px] md:text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-[0.15em]">
-                    {stat.label}
+                    {tText(stat.label)}
                   </div>
                 </div>
               </div>
@@ -127,8 +127,7 @@ const TrustBadges = () => {
 
         <div className="max-w-6xl mx-auto border-t border-slate-200 dark:border-slate-800 pt-16">
           <p className="text-center text-xs font-semibold tracking-widest text-slate-500 uppercase mb-10">
-            Verified Independent Reviews
-          </p>
+            {tText("Verified Independent Reviews")}</p>
 
           <div className="grid grid-cols-2 lg:grid-cols-6 gap-6">
             {platforms.map((item) => (

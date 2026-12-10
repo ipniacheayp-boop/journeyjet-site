@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { Link } from "react-router-dom";
 import { ArrowRight, CreditCard, Headphones, Users } from "lucide-react";
 import { motion } from "framer-motion";
@@ -5,6 +6,7 @@ import { motion } from "framer-motion";
 export const FEATURE_SHOW_HIGHLIGHTS = true;
 
 const FeatureHighlights = () => {
+  const { tText } = useLanguage();
   if (!FEATURE_SHOW_HIGHLIGHTS) return null;
 
   const features = [
@@ -57,12 +59,12 @@ const FeatureHighlights = () => {
   };
 
   return (
-    <section className="py-14 bg-background" aria-label="Key features">
+    <section className="py-14 bg-background" aria-label={tText("Key features")}>
       <div className="container mx-auto px-4">
         {/* Section header */}
         <div className="text-center mb-10">
-          <p className="text-xs font-semibold text-primary uppercase tracking-widest mb-2">Why Choose Tripile</p>
-          <h2 className="text-2xl md:text-3xl font-bold text-foreground">Everything You Need for Smarter Travel</h2>
+          <p className="text-xs font-semibold text-primary uppercase tracking-widest mb-2">{tText("Why Choose Tripile")}</p>
+          <h2 className="text-2xl md:text-3xl font-bold text-foreground">{tText("Everything You Need for Smarter Travel")}</h2>
         </div>
 
         <motion.div
@@ -82,7 +84,7 @@ const FeatureHighlights = () => {
               <span
                 className={`self-start text-[10px] font-bold px-2.5 py-1 rounded-full ${feature.badgeBg} mb-4 uppercase tracking-wider`}
               >
-                {feature.badge}
+                {tText(feature.badge)}
               </span>
 
               {/* Icon */}
@@ -91,8 +93,8 @@ const FeatureHighlights = () => {
               </div>
 
               {/* Content */}
-              <h3 className="text-base font-bold text-foreground mb-2">{feature.title}</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed flex-1">{feature.subtitle}</p>
+              <h3 className="text-base font-bold text-foreground mb-2">{tText(feature.title)}</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed flex-1">{tText(feature.subtitle)}</p>
 
               {/* CTA */}
               <Link
@@ -100,7 +102,7 @@ const FeatureHighlights = () => {
                 title={feature.linkTitle}
                 className="inline-flex items-center gap-1.5 mt-5 text-sm font-semibold text-primary hover:text-primary/80 transition-colors group"
               >
-                {feature.linkText}
+                {tText(feature.linkText)}
                 <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
               </Link>
             </motion.div>
@@ -115,8 +117,7 @@ const FeatureHighlights = () => {
             className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary/80 transition-colors"
           >
             <Headphones className="w-4 h-4" />
-            Speak with a Travel Advisor
-            <ArrowRight className="h-4 w-4" />
+            {tText("Speak with a Travel Advisor")}<ArrowRight className="h-4 w-4" />
           </a>
         </div>
       </div>

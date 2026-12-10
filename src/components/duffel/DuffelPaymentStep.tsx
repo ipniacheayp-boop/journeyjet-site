@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { useEffect, useRef, useState } from "react";
 import { DuffelCardForm, useDuffelCardFormActions, createThreeDSecureSession } from "@duffel/components";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,7 @@ interface Props {
 type Phase = "loading" | "ready" | "tokenising" | "authenticating" | "error";
 
 const DuffelPaymentStep = ({ offerId, amountLabel, onAuthorised, beforeAuthorise, submitting, externalError }: Props) => {
+  const { tText } = useLanguage();
   const [clientKey, setClientKey] = useState<string | null>(null);
   const [phase, setPhase] = useState<Phase>("loading");
   const [error, setError] = useState<string | null>(null);
@@ -67,26 +69,22 @@ const DuffelPaymentStep = ({ offerId, amountLabel, onAuthorised, beforeAuthorise
       <CardHeader className="pb-3">
         <CardTitle className="text-lg flex items-center gap-2">
           <Lock className="w-4 h-4" aria-hidden="true" />
-          Secure card payment
-        </CardTitle>
+          {tText("Secure card payment")}</CardTitle>
         <p className="text-sm text-muted-foreground">
-          Card details are entered directly into our payment provider&apos;s PCI-compliant form and never touch
-          Tripile&apos;s servers.
-        </p>
+          {tText("Card details are entered directly into our payment provider's PCI-compliant form and never touch Tripile's servers.")}</p>
       </CardHeader>
       <CardContent className="space-y-5">
         {(error || externalError) && (
           <Alert variant="destructive">
             <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-            <AlertDescription>{error || externalError}</AlertDescription>
+            <AlertDescription>{tText(error || externalError)}</AlertDescription>
           </Alert>
         )}
 
         {phase === "loading" && (
           <div className="flex items-center gap-2 text-sm text-muted-foreground py-6">
             <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-            Preparing secure payment form…
-          </div>
+            {tText("Preparing secure payment form…")}</div>
         )}
 
         {clientKey && (
@@ -134,12 +132,11 @@ const DuffelPaymentStep = ({ offerId, amountLabel, onAuthorised, beforeAuthorise
             />
           </div>
         )}
-        {phase === "error" && <Button variant="outline" onClick={() => setKeyAttempt(value => value + 1)}>Retry secure payment form</Button>}
+        {phase === "error" && <Button variant="outline" onClick={() => setKeyAttempt(value => value + 1)}>{tText("Retry secure payment form")}</Button>}
 
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <ShieldCheck className="w-4 h-4 text-primary" aria-hidden="true" />
-          3D Secure protected. Your card is charged only when the airline confirms your seats.
-        </div>
+          {tText("3D Secure protected. Your card is charged only when the airline confirms your seats.")}</div>
 
         <Button
           type="button"
@@ -151,17 +148,16 @@ const DuffelPaymentStep = ({ offerId, amountLabel, onAuthorised, beforeAuthorise
           {busy ? (
             <>
               <Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden="true" />
-              {phase === "authenticating" ? "Verifying with your bank…" : "Processing payment…"}
+              {phase === "authenticating" ? tText("Verifying with your bank…") : tText("Processing payment…")}
             </>
           ) : (
-            `Pay ${amountLabel} & confirm booking`
+            tText("Pay {amount} & confirm booking", { amount: amountLabel })
           )}
         </Button>
 
         {!cardValid && phase === "ready" && (
           <p className="text-xs text-muted-foreground text-center">
-            Complete all card fields to enable payment.
-          </p>
+            {tText("Complete all card fields to enable payment.")}</p>
         )}
       </CardContent>
     </Card>

@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { useParams, Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet";
@@ -49,6 +50,7 @@ const normalizeDbDeal = (row: any): Deal => ({
 });
 
 const DealDetail = () => {
+  const { tText } = useLanguage();
   const { id } = useParams();
   const [deal, setDeal] = useState<Deal | null>(null);
   const [loading, setLoading] = useState(true);
@@ -124,9 +126,9 @@ const DealDetail = () => {
         <Header />
         <main className="flex-1 pt-24 pb-16 flex items-center justify-center">
           <div className="text-center">
-            <h1 className="text-4xl font-bold mb-4">Deal Not Found</h1>
+            <h1 className="text-4xl font-bold mb-4">{tText("Deal Not Found")}</h1>
             <Link to="/deals">
-              <Button>Browse All Deals</Button>
+              <Button>{tText("Browse All Deals")}</Button>
             </Link>
           </div>
         </main>
@@ -219,9 +221,9 @@ const DealDetail = () => {
         <div className="container mx-auto px-4">
           {/* Visual Breadcrumb */}
           <nav className="flex items-center gap-2 text-sm text-muted-foreground mb-6">
-            <Link to="/" className="hover:text-foreground">Home</Link>
+            <Link to="/" className="hover:text-foreground">{tText("Home")}</Link>
             <ChevronRight className="w-3.5 h-3.5" />
-            <Link to="/deals" className="hover:text-foreground">Deals</Link>
+            <Link to="/deals" className="hover:text-foreground">{tText("Deals")}</Link>
             <ChevronRight className="w-3.5 h-3.5" />
             <span className="text-foreground font-medium">{deal.origin} → {deal.destination}</span>
           </nav>
@@ -242,7 +244,7 @@ const DealDetail = () => {
                   <span>{deal.origin} → {deal.destination}</span>
                 </div>
                 <Badge variant="secondary" className="bg-accent text-accent-foreground">
-                  Save {discount}%
+                  {tText("Save ")}{discount}%
                 </Badge>
               </div>
             </div>
@@ -258,7 +260,7 @@ const DealDetail = () => {
                   <div className="flex items-start gap-3">
                     <Plane className="w-5 h-5 text-primary mt-1" />
                     <div>
-                      <p className="font-semibold mb-1">Airline</p>
+                      <p className="font-semibold mb-1">{tText("Airline")}</p>
                       <p className="text-muted-foreground">{deal.airline}</p>
                     </div>
                   </div>
@@ -284,7 +286,7 @@ const DealDetail = () => {
                   <div className="flex items-start gap-3">
                     <Users className="w-5 h-5 text-primary mt-1" />
                     <div>
-                      <p className="font-semibold mb-1">Cabin Class</p>
+                      <p className="font-semibold mb-1">{tText("Cabin Class")}</p>
                       <p className="text-muted-foreground">{deal.cabinClass}</p>
                     </div>
                   </div>
@@ -303,7 +305,7 @@ const DealDetail = () => {
                 <h2 className="text-2xl font-bold mb-4">About This Deal</h2>
                 <div className="prose max-w-none text-muted-foreground">
                   <p className="mb-4">
-                    Experience an unforgettable journey from {deal.origin} to {deal.destination} with {deal.airline}. 
+                    Experience an unforgettable journey from {deal.origin} {tText(" to ")}{deal.destination} with {deal.airline}.
                     This exclusive deal offers incredible value for travelers looking to explore new destinations.
                   </p>
                   <p className="mb-4">
@@ -323,8 +325,7 @@ const DealDetail = () => {
               <section className="bg-card rounded-lg shadow-md p-6 border border-border">
                 <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
                   <HelpCircle className="w-5 h-5 text-primary" />
-                  Frequently Asked Questions
-                </h2>
+                  {tText("Frequently Asked Questions")}</h2>
                 <Accordion type="single" collapsible>
                   {faqs.map((faq, i) => (
                     <AccordionItem key={i} value={`faq-${i}`}>
@@ -385,18 +386,16 @@ const DealDetail = () => {
                 <div className="space-y-3 mb-6">
                   <Link to={`/booking/${deal.id}`}>
                     <Button size="lg" className="w-full gap-2">
-                      Book Now <ArrowRight className="w-5 h-5" />
+                      {tText("Book Now ")}<ArrowRight className="w-5 h-5" />
                     </Button>
                   </Link>
                   <Button variant="outline" size="lg" className="w-full">
-                    Contact Support
-                  </Button>
+                    {tText("Contact Support")}</Button>
                 </div>
 
                 <div className="border-t pt-4 space-y-2 text-sm text-muted-foreground">
                   <p className="flex items-center gap-2">
-                    <Shield className="w-4 h-4 text-emerald-500" /> Price Match Guarantee
-                  </p>
+                    <Shield className="w-4 h-4 text-emerald-500" /> {tText(" Price Match Guarantee")}</p>
                   <p className="flex items-center gap-2">
                     ✓ Free cancellation within 24 hours
                   </p>

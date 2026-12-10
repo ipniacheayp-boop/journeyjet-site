@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { Link } from "react-router-dom";
 import { Phone, Ship, Calendar, Star, Mail, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,7 @@ import Footer from "@/components/Footer";
 import { cruiseDestinations } from "@/data/cruiseDestinations";
 
 const CruiseDeals = () => {
+  const { tText } = useLanguage();
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -259,17 +261,15 @@ const CruiseDeals = () => {
 
           <div className="container mx-auto text-center relative z-10">
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">
-              The Hottest Cruise Deals to the Most Exotic Destinations
-            </h1>
-            <p className="text-xl md:text-2xl text-white/90 mb-8">Up to 25% off on Major Cruise Lines</p>
+              {tText("The Hottest Cruise Deals to the Most Exotic Destinations")}</h1>
+            <p className="text-xl md:text-2xl text-white/90 mb-8">{tText("Up to 25% off on Major Cruise Lines")}</p>
             <Link to="/contact-us">
               <Button
                 size="lg"
                 className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white text-lg px-8 py-6 rounded-full shadow-lg hover:shadow-xl transition-all duration-300"
               >
                 <Phone className="w-5 h-5 mr-2 animate-pulse" />
-                Call Now
-              </Button>
+                {tText("Call Now")}</Button>
             </Link>
           </div>
         </section>
@@ -289,7 +289,7 @@ const CruiseDeals = () => {
                   <h3 className="font-semibold text-foreground mb-2">{badge.name}</h3>
                   {renderStars(badge.rating)}
                   <p className="text-xs text-muted-foreground mt-2">{badge.text}</p>
-                  <p className="text-xs text-muted-foreground">Based on {badge.reviews} Reviews</p>
+                  <p className="text-xs text-muted-foreground">Based on {badge.reviews} {tText(" Reviews")}</p>
                 </a>
               ))}
             </div>
@@ -299,7 +299,7 @@ const CruiseDeals = () => {
         {/* Handpicked Cruise Deals */}
         <section className="py-16 px-4">
           <div className="container mx-auto">
-            <h2 className="text-3xl md:text-4xl font-bold text-center text-foreground mb-12">Handpicked Cruise Deals</h2>
+            <h2 className="text-3xl md:text-4xl font-bold text-center text-foreground mb-12">{tText("Handpicked Cruise Deals")}</h2>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {cruiseDeals.map((deal, index) => (
@@ -308,7 +308,7 @@ const CruiseDeals = () => {
                   className="bg-card rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-1 border border-border"
                 >
                   <div className="relative h-48 overflow-hidden">
-                    <img src={deal.image} alt={deal.title} className="w-full h-full object-cover" loading="lazy" decoding="async" />
+                    <img src={deal.image} alt={tText(deal.title)} className="w-full h-full object-cover" loading="lazy" decoding="async" />
                     <div className="absolute top-4 left-4 bg-card/90 dark:bg-slate-900/90 backdrop-blur-sm rounded-lg px-3 py-1">
                       <span className="font-bold text-foreground">{deal.cruiseLine}</span>
                     </div>
@@ -318,7 +318,7 @@ const CruiseDeals = () => {
                     <div className="flex items-center gap-4 text-muted-foreground mb-3">
                       <div className="flex items-center gap-1">
                         <Ship className="w-4 h-4" />
-                        <span className="text-sm">Cruise</span>
+                        <span className="text-sm">{tText("Cruise")}</span>
                       </div>
                       <div className="flex items-center gap-1">
                         <Calendar className="w-4 h-4" />
@@ -328,10 +328,10 @@ const CruiseDeals = () => {
                       </div>
                     </div>
 
-                    <h3 className="font-semibold text-foreground mb-3 line-clamp-2">{deal.title}</h3>
+                    <h3 className="font-semibold text-foreground mb-3 line-clamp-2">{tText(deal.title)}</h3>
 
                     <div className="mb-4">
-                      <span className="text-sm text-muted-foreground">From</span>
+                      <span className="text-sm text-muted-foreground">{tText("From")}</span>
                       <span className="text-3xl font-bold text-blue-600 ml-2">${deal.price}</span>
                     </div>
 
@@ -339,7 +339,7 @@ const CruiseDeals = () => {
                       {deal.benefits.map((benefit, i) => (
                         <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
                           <Check className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
-                          {benefit}
+                          {tText(benefit)}
                         </li>
                       ))}
                     </ul>
@@ -347,8 +347,7 @@ const CruiseDeals = () => {
                     <Link to="/contact-us" className="block">
                       <Button className="w-full bg-gradient-to-r from-blue-600 to-teal-500 hover:from-blue-700 hover:to-teal-600 text-white">
                         <Phone className="w-4 h-4 mr-2" />
-                        Call to Book
-                      </Button>
+                        {tText("Call to Book")}</Button>
                     </Link>
                   </div>
                 </div>
@@ -361,11 +360,9 @@ const CruiseDeals = () => {
         <section className="py-12 px-4">
           <div className="container mx-auto">
             <h2 className="text-3xl md:text-4xl font-bold text-center text-foreground mb-3">
-              Browse Cruises by Destination
-            </h2>
+              {tText("Browse Cruises by Destination")}</h2>
             <p className="text-center text-muted-foreground mb-10 max-w-2xl mx-auto">
-              Explore detailed guides, itineraries and FAQs for the world's most popular cruise destinations.
-            </p>
+              {tText("Explore detailed guides, itineraries and FAQs for the world's most popular cruise destinations.")}</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 max-w-5xl mx-auto">
               {cruiseDestinations.map((d) => (
                 <Link
@@ -390,8 +387,7 @@ const CruiseDeals = () => {
         <section className="py-16 px-4 bg-muted/50 dark:bg-muted/30">
           <div className="container mx-auto max-w-4xl">
             <h2 className="text-3xl md:text-4xl font-bold text-center text-foreground mb-8">
-              Sail with Handpicked Cruise Deals
-            </h2>
+              {tText("Sail with Handpicked Cruise Deals")}</h2>
 
             <div className="prose prose-lg max-w-none text-muted-foreground dark:prose-invert">
               <p className="mb-6">
@@ -423,8 +419,8 @@ const CruiseDeals = () => {
         {/* Newsletter Signup */}
         <section className="py-16 px-4 bg-gradient-to-r from-blue-600 to-teal-500">
           <div className="container mx-auto max-w-2xl text-center">
-            <h2 className="text-3xl font-bold text-white mb-4">Subscribe to our Newsletter</h2>
-            <p className="text-white/90 mb-8">Get latest offers from Tripile.com</p>
+            <h2 className="text-3xl font-bold text-white mb-4">{tText("Subscribe to our Newsletter")}</h2>
+            <p className="text-white/90 mb-8">{tText("Get latest offers from Tripile.com")}</p>
 
             <div className="bg-card rounded-xl p-6 shadow-xl border border-border">
               <div className="flex flex-col sm:flex-row gap-4 mb-6">
@@ -432,15 +428,14 @@ const CruiseDeals = () => {
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                   <Input
                     type="email"
-                    placeholder="Enter your email address"
+                    placeholder={tText("Enter your email address")}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="pl-10"
                   />
                 </div>
                 <Button className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white px-8">
-                  Subscribe
-                </Button>
+                  {tText("Subscribe")}</Button>
               </div>
 
               <div className="space-y-3 text-left">
@@ -453,8 +448,7 @@ const CruiseDeals = () => {
                   <label htmlFor="offers" className="text-sm text-muted-foreground">
                     I would like to receive email from Tripile.com with the latest offers and promotions.{" "}
                     <Link to="/privacy-policy" className="text-primary hover:underline">
-                      Privacy Policy
-                    </Link>
+                      {tText("Privacy Policy")}</Link>
                   </label>
                 </div>
 
@@ -467,8 +461,7 @@ const CruiseDeals = () => {
                   <label htmlFor="terms" className="text-sm text-muted-foreground">
                     I have read and agree to the{" "}
                     <Link to="/terms" className="text-primary hover:underline">
-                      terms and conditions
-                    </Link>
+                      {tText("terms and conditions")}</Link>
                   </label>
                 </div>
               </div>

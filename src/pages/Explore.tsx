@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Header from "@/components/Header";
@@ -19,6 +20,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 const RECENT_SEARCHES_KEY = "tripile_recent_searches";
 
 export default function Explore() {
+  const { tText } = useLanguage();
   const [searchTerm, setSearchTerm] = useState("");
   const [activeFilter, setActiveFilter] = useState<string>("all");
   const [seasonToggle, setSeasonToggle] = useState<"all" | "summer" | "winter">("all");
@@ -126,8 +128,8 @@ export default function Explore() {
             transition={{ duration: 0.7 }}
             className="text-5xl md:text-7xl font-black mb-6 tracking-tight text-white drop-shadow-2xl"
           >
-            Find your next{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-blue-400">adventure.</span>
+            {tText("Find your next")}{" "}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-blue-400">{tText("adventure.")}</span>
           </motion.h1>
 
           <motion.p
@@ -136,8 +138,7 @@ export default function Explore() {
             transition={{ duration: 0.7, delay: 0.1 }}
             className="text-lg md:text-xl text-white/90 mb-10 max-w-2xl mx-auto font-medium drop-shadow-md"
           >
-            Explore carefully curated destinations across the globe. From hidden gems to ultimate luxury getaways.
-          </motion.p>
+            {tText("Explore carefully curated destinations across the globe. From hidden gems to ultimate luxury getaways.")}</motion.p>
 
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
@@ -149,7 +150,7 @@ export default function Explore() {
               <Search className="w-6 h-6 text-primary" />
             </div>
             <Input
-              placeholder="Search by country, city, or vibe..."
+              placeholder={tText("Search by country, city, or vibe...")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleSearch(searchTerm)}
@@ -160,8 +161,7 @@ export default function Explore() {
               className="absolute right-3 top-4 bottom-4 rounded-full px-8 py-4 text-lg font-bold shadow-lg bg-primary hover:bg-primary/90 text-white"
               onClick={() => handleSearch(searchTerm)}
             >
-              Search
-            </Button>
+              {tText("Search")}</Button>
           </motion.div>
 
           {/* Quick Search Chips */}
@@ -173,8 +173,7 @@ export default function Explore() {
           >
             {(trendsLoading || trendingChips.length > 0) && (
               <span className="text-sm font-bold text-white/80 mr-2 flex items-center drop-shadow-md">
-                <Flame className="w-4 h-4 mr-1 text-orange-400" /> Trending:
-              </span>
+                <Flame className="w-4 h-4 mr-1 text-orange-400" /> {tText(" Trending:")}</span>
             )}
             {trendsLoading &&
               Array.from({ length: 5 }).map((_, i) => (
@@ -201,7 +200,7 @@ export default function Explore() {
                 exit={{ opacity: 0, height: 0 }}
                 className="mt-6 flex flex-wrap justify-center gap-2 max-w-3xl mx-auto overflow-hidden"
               >
-                <span className="text-sm font-semibold text-white/70 mr-2 flex items-center">Recent:</span>
+                <span className="text-sm font-semibold text-white/70 mr-2 flex items-center">{tText("Recent:")}</span>
                 {recentSearches.map((term) => (
                   <div
                     key={term}
@@ -241,8 +240,7 @@ export default function Explore() {
   }`}
               onClick={() => setActiveFilter("all")}
             >
-              All Destinations
-            </Button>
+              {tText("All Destinations")}</Button>
 
             <Button
               size="sm"
@@ -254,8 +252,7 @@ export default function Explore() {
   }`}
               onClick={() => setActiveFilter("romantic")}
             >
-              <Heart className="w-4 h-4" /> Romantic
-            </Button>
+              <Heart className="w-4 h-4" /> {tText(" Romantic")}</Button>
 
             <Button
               size="sm"
@@ -267,8 +264,7 @@ export default function Explore() {
   }`}
               onClick={() => setActiveFilter("luxury")}
             >
-              <Gem className="w-4 h-4" /> Luxury
-            </Button>
+              <Gem className="w-4 h-4" /> {tText(" Luxury")}</Button>
 
             <Button
               size="sm"
@@ -280,8 +276,7 @@ export default function Explore() {
   }`}
               onClick={() => setActiveFilter("cheap")}
             >
-              <DollarSign className="w-4 h-4" /> Budget
-            </Button>
+              <DollarSign className="w-4 h-4" /> {tText(" Budget")}</Button>
 
             <Button
               size="sm"
@@ -293,8 +288,7 @@ export default function Explore() {
   }`}
               onClick={() => setActiveFilter("adventure")}
             >
-              <Compass className="w-4 h-4" /> Adventure
-            </Button>
+              <Compass className="w-4 h-4" /> {tText(" Adventure")}</Button>
           </div>
 
           <div className="flex items-center gap-1 bg-muted/60 p-1.5 rounded-full shrink-0 border border-border/50">
@@ -308,8 +302,7 @@ export default function Explore() {
   }`}
               onClick={() => setSeasonToggle(seasonToggle === "summer" ? "all" : "summer")}
             >
-              <Sun className="w-4 h-4 mr-1.5" /> Summer
-            </Button>
+              <Sun className="w-4 h-4 mr-1.5" /> {tText(" Summer")}</Button>
 
             <Button
               size="sm"
@@ -321,8 +314,7 @@ export default function Explore() {
   }`}
               onClick={() => setSeasonToggle(seasonToggle === "winter" ? "all" : "winter")}
             >
-              <Snowflake className="w-4 h-4 mr-1.5" /> Winter
-            </Button>
+              <Snowflake className="w-4 h-4 mr-1.5" /> {tText(" Winter")}</Button>
           </div>
         </div>
       </div>
@@ -333,8 +325,8 @@ export default function Explore() {
             <div className="w-24 h-24 bg-muted rounded-full flex items-center justify-center mb-6">
               <Search className="w-10 h-10 text-muted-foreground opacity-50" />
             </div>
-            <h3 className="text-2xl font-bold mb-2">No destinations found</h3>
-            <p className="text-muted-foreground mb-8">We couldn't find anything matching your filters or search.</p>
+            <h3 className="text-2xl font-bold mb-2">{tText("No destinations found")}</h3>
+            <p className="text-muted-foreground mb-8">{tText("We couldn't find anything matching your filters or search.")}</p>
             <Button
               onClick={() => {
                 setSearchTerm("");
@@ -342,8 +334,7 @@ export default function Explore() {
                 setSeasonToggle("all");
               }}
             >
-              Clear All Filters
-            </Button>
+              {tText("Clear All Filters")}</Button>
           </div>
         ) : (
           <>
@@ -360,8 +351,7 @@ export default function Explore() {
                     <span className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
                       <Search className="w-4 h-4 text-primary" />
                     </span>
-                    Showing {filteredData.length} Results
-                  </h2>
+                    {tText("Showing ")}{filteredData.length} {tText(" Results")}</h2>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                   {filteredData.map((dest, i) => (
@@ -387,8 +377,7 @@ export default function Explore() {
                     <div className="flex items-center justify-between mb-6">
                       <h2 className="text-2xl font-bold flex items-center gap-2">
                         <TrendingUp className="w-6 h-6 text-primary" />
-                        Trending Worldwide
-                      </h2>
+                        {tText("Trending Worldwide")}</h2>
                     </div>
                     {trendsLoading ? (
                       <div className="flex overflow-x-auto snap-x snap-mandatory gap-6 pb-8 -mx-4 px-4 no-scrollbar [scrollbar-width:none]">
@@ -413,8 +402,7 @@ export default function Explore() {
                   <div className="flex items-center justify-between mb-6">
                     <h2 className="text-2xl font-bold flex items-center gap-2">
                       <DollarSign className="w-6 h-6 text-green-500" />
-                      Best Value Getaways
-                    </h2>
+                      {tText("Best Value Getaways")}</h2>
                   </div>
                   <div className="flex overflow-x-auto snap-x snap-mandatory gap-6 pb-8 -mx-4 px-4 no-scrollbar [scrollbar-width:none]">
                     {filteredData
@@ -436,9 +424,8 @@ export default function Explore() {
                   <div className="flex items-center justify-between mb-8 relative z-10">
                     <div>
                       <Badge className="bg-amber-500 hover:bg-amber-600 text-white border-none mb-3">
-                        Premium Collection
-                      </Badge>
-                      <h2 className="text-3xl font-bold flex items-center gap-2 text-white">Ultimate Luxury</h2>
+                        {tText("Premium Collection")}</Badge>
+                      <h2 className="text-3xl font-bold flex items-center gap-2 text-white">{tText("Ultimate Luxury")}</h2>
                     </div>
                   </div>
                   <div className="flex overflow-x-auto snap-x snap-mandatory gap-6 pb-4 no-scrollbar relative z-10 w-[calc(100%+32px)] [scrollbar-width:none] -ml-4 md:w-auto md:ml-0 md:px-0 px-4">
@@ -459,8 +446,7 @@ export default function Explore() {
                   <div className="flex items-center justify-between mb-6">
                     <h2 className="text-2xl font-bold flex items-center gap-2">
                       <Compass className="w-6 h-6 text-indigo-500" />
-                      Hidden Gems
-                    </h2>
+                      {tText("Hidden Gems")}</h2>
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-5">

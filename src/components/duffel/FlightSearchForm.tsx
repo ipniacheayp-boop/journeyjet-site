@@ -1,3 +1,4 @@
+import { useLanguage } from "@/hooks/useLanguage";
 import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -40,6 +41,7 @@ const cabinOptions: Array<{ value: CabinClass; label: string }> = [
 ];
 
 export default function FlightSearchForm({ loading, initial, onSearch }: Props) {
+  const { tText } = useLanguage();
   const [tripType, setTripType] = useState<TripType>(initial?.returnDate ? "round_trip" : "round_trip");
   const [legs, setLegs] = useState<DuffelSearchLeg[]>([
     {
@@ -74,7 +76,7 @@ export default function FlightSearchForm({ loading, initial, onSearch }: Props) 
 
   const passengerSummary = () => {
     const total = adults + children + infants;
-    return `${total} passenger${total > 1 ? "s" : ""}`;
+    return `${total} ${tText(total === 1 ? "Passenger" : "Passengers")}`;
   };
 
   const handleSubmit = () => {
@@ -84,36 +86,36 @@ export default function FlightSearchForm({ loading, initial, onSearch }: Props) 
 
     for (const leg of activeLegs) {
       if (!/^[A-Za-z]{3}$/.test(leg.origin) || !/^[A-Za-z]{3}$/.test(leg.destination)) {
-        setFormError("Select a departure and arrival airport from the suggestions.");
+        setFormError(tText("Select a departure and arrival airport from the suggestions."));
         return;
       }
       if (leg.origin.toUpperCase() === leg.destination.toUpperCase()) {
-        setFormError("Departure and arrival airports must be different.");
+        setFormError(tText("Departure and arrival airports must be different."));
         return;
       }
       if (!leg.departureDate) {
-        setFormError("Choose a departure date for every flight.");
+        setFormError(tText("Choose a departure date for every flight."));
         return;
       }
       if (leg.departureDate < todayISO()) {
-        setFormError("Departure date cannot be in the past.");
+        setFormError(tText("Departure date cannot be in the past."));
         return;
       }
     }
 
     if (tripType === "round_trip") {
       if (!returnDate) {
-        setFormError("Choose a return date, or switch to One way.");
+        setFormError(tText("Choose a return date, or switch to One way."));
         return;
       }
       if (returnDate < activeLegs[0].departureDate) {
-        setFormError("Return date must be on or after the departure date.");
+        setFormError(tText("Return date must be on or after the departure date."));
         return;
       }
     }
 
     if (infants > adults) {
-      setFormError("Each infant must travel with an adult.");
+      setFormError(tText("Each infant must travel with an adult."));
       return;
     }
 
@@ -145,9 +147,9 @@ export default function FlightSearchForm({ loading, initial, onSearch }: Props) 
       <CardContent className="p-4 sm:p-6 space-y-5">
         <Tabs value={tripType} onValueChange={(v) => changeTripType(v as TripType)}>
           <TabsList>
-            <TabsTrigger value="round_trip">Round trip</TabsTrigger>
-            <TabsTrigger value="one_way">One way</TabsTrigger>
-            <TabsTrigger value="multi_city">Multi-city</TabsTrigger>
+            <TabsTrigger value="round_trip">{tText("Round trip")}</TabsTrigger>
+            <TabsTrigger value="one_way">{tText("One way")}</TabsTrigger>
+            <TabsTrigger value="multi_city">{tText("Multi-city")}</TabsTrigger>
           </TabsList>
         </Tabs>
 
@@ -156,7 +158,7 @@ export default function FlightSearchForm({ loading, initial, onSearch }: Props) 
             <div key={index} className="grid gap-3 md:grid-cols-[1fr_1fr_auto] items-end">
               <div className="grid gap-3 sm:grid-cols-2 md:col-span-2">
                 <div className="space-y-1.5">
-                  <Label htmlFor={`from-${index}`}>From</Label>
+                  <Label htmlFor={`from-${index}`}>{tText("From")}</Label>
                   <div className="bg-background rounded-lg">
                     <AirportDropdown
                       value={leg.originLabel || ""}
@@ -165,13 +167,13 @@ export default function FlightSearchForm({ loading, initial, onSearch }: Props) 
                       }
                       id={`from-${index}`}
                       required
-                      listLabel="Departure airport suggestions"
-                      placeholder="City or airport"
+                      listLabel={tText("Departure airport suggestions")}
+                      placeholder={tText("City or airport")}
                     />
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor={`to-${index}`}>To</Label>
+                  <Label htmlFor={`to-${index}`}>{tText("To")}</Label>
                   <div className="bg-background rounded-lg">
                     <AirportDropdown
                       value={leg.destinationLabel || ""}
@@ -180,8 +182,8 @@ export default function FlightSearchForm({ loading, initial, onSearch }: Props) 
                       }
                       id={`to-${index}`}
                       required
-                      listLabel="Destination airport suggestions"
-                      placeholder="City or airport"
+                      listLabel={tText("Destination airport suggestions")}
+                      placeholder={tText("City or airport")}
                     />
                   </div>
                 </div>
@@ -189,7 +191,7 @@ export default function FlightSearchForm({ loading, initial, onSearch }: Props) 
 
               <div className="grid gap-3 sm:grid-cols-2 md:col-span-1 md:min-w-[280px]">
                 <div className="space-y-1.5">
-                  <Label htmlFor={`depart-${index}`}>Departure</Label>
+                  <Label htmlFor={`depart-${index}`}>{tText("Departure")}</Label>
                   <Input
                     id={`depart-${index}`}
                     type="date"
@@ -202,7 +204,7 @@ export default function FlightSearchForm({ loading, initial, onSearch }: Props) 
                 </div>
                 {tripType === "round_trip" && index === 0 && (
                   <div className="space-y-1.5">
-                    <Label htmlFor="return-date">Return</Label>
+                    <Label htmlFor="return-date">{tText("Return")}</Label>
                     <Input
                       id="return-date"
                       type="date"
@@ -238,14 +240,13 @@ export default function FlightSearchForm({ loading, initial, onSearch }: Props) 
               size="sm"
               onClick={() => setLegs((prev) => [...prev, emptyLeg()])}
             >
-              <Plus className="w-4 h-4 mr-1" /> Add another flight
-            </Button>
+              <Plus className="w-4 h-4 mr-1" /> {tText(" Add another flight")}</Button>
           )}
         </div>
 
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="space-y-1.5">
-            <Label>Passengers</Label>
+            <Label>{tText("Passengers")}</Label>
             <Popover>
               <PopoverTrigger asChild>
                 <Button variant="outline" className="w-full justify-start bg-background font-normal">
@@ -261,8 +262,8 @@ export default function FlightSearchForm({ loading, initial, onSearch }: Props) 
                 ].map((row) => (
                   <div key={row.label} className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium">{row.label}</p>
-                      <p className="text-xs text-muted-foreground">{row.hint}</p>
+                      <p className="text-sm font-medium">{tText(row.label)}</p>
+                      <p className="text-xs text-muted-foreground">{tText(row.hint)}</p>
                     </div>
                     <div className="flex items-center gap-2">
                       <Button
@@ -270,7 +271,7 @@ export default function FlightSearchForm({ loading, initial, onSearch }: Props) 
                         variant="outline"
                         size="icon"
                         className="h-8 w-8"
-                        aria-label={`Decrease ${row.label}`}
+                        aria-label={`Decrease ${tText(row.label)}`}
                         disabled={row.value <= row.min}
                         onClick={() => row.set(row.value - 1)}
                       >
@@ -282,7 +283,7 @@ export default function FlightSearchForm({ loading, initial, onSearch }: Props) 
                         variant="outline"
                         size="icon"
                         className="h-8 w-8"
-                        aria-label={`Increase ${row.label}`}
+                        aria-label={`Increase ${tText(row.label)}`}
                         disabled={row.value >= row.max}
                         onClick={() => row.set(row.value + 1)}
                       >
@@ -296,7 +297,7 @@ export default function FlightSearchForm({ loading, initial, onSearch }: Props) 
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="cabin-class">Cabin class</Label>
+            <Label htmlFor="cabin-class">{tText("Cabin class")}</Label>
             <Select value={cabinClass} onValueChange={(v) => setCabinClass(v as CabinClass)}>
               <SelectTrigger id="cabin-class" className="bg-background">
                 <SelectValue />
@@ -304,7 +305,7 @@ export default function FlightSearchForm({ loading, initial, onSearch }: Props) 
               <SelectContent>
                 {cabinOptions.map((o) => (
                   <SelectItem key={o.value} value={o.value}>
-                    {o.label}
+                    {tText(o.label)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -315,12 +316,10 @@ export default function FlightSearchForm({ loading, initial, onSearch }: Props) 
             <Button className="w-full" onClick={handleSubmit} disabled={loading}>
               {loading ? (
                 <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Searching…
-                </>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" /> {tText(" Searching…")}</>
               ) : (
                 <>
-                  <Search className="w-4 h-4 mr-2" /> Search Flights
-                </>
+                  <Search className="w-4 h-4 mr-2" /> {tText(" Search Flights")}</>
               )}
             </Button>
           </div>
@@ -328,7 +327,7 @@ export default function FlightSearchForm({ loading, initial, onSearch }: Props) 
 
         {formError && (
           <p role="alert" className="text-sm text-destructive">
-            {formError}
+            {tText(formError)}
           </p>
         )}
       </CardContent>
