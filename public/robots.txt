@@ -12,6 +12,8 @@ Disallow: /payment
 Disallow: /payment-options
 Disallow: /payment-success
 Disallow: /payment-cancel
+Disallow: /trips
+Disallow: /trip-planner/itinerary
 Disallow: /api/
 Disallow: /login
 Disallow: /user/login

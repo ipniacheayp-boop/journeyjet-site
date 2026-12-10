@@ -907,6 +907,46 @@ export type Database = {
           },
         ]
       }
+      saved_trips: {
+        Row: {
+          country: string | null
+          created_at: string
+          days: number
+          destination: string
+          estimated_budget_usd: number | null
+          id: string
+          itinerary: NonNullable<Json>
+          map_locations: NonNullable<Json>
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          country?: string | null
+          created_at?: string
+          days: number
+          destination: string
+          estimated_budget_usd?: number | null
+          id?: string
+          itinerary: NonNullable<Json>
+          map_locations?: NonNullable<Json>
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          country?: string | null
+          created_at?: string
+          days?: number
+          destination?: string
+          estimated_budget_usd?: number | null
+          id?: string
+          itinerary?: NonNullable<Json>
+          map_locations?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       site_review_helpful: {
         Row: {
           created_at: string

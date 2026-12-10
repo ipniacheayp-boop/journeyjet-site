@@ -29,6 +29,20 @@
       "when": 1794707576588,
       "tag": "0003_duffel_deals_snapshot",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796925252179,
+      "tag": "0004_create_saved_trips",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796925260523,
+      "tag": "0005_saved_trips_policy_perf",
+      "breakpoints": true
     }
   ]
 }

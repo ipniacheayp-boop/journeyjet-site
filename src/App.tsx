@@ -76,6 +76,8 @@ const FlightTracker = lazy(() => import("./pages/FlightTracker"));
 const RefundPolicy = lazy(() => import("./pages/RefundPolicy"));
 const PriceMatch = lazy(() => import("./pages/PriceMatch"));
 const TripPlanner = lazy(() => import("./pages/TripPlanner"));
+const TripItinerary = lazy(() => import("./pages/TripItinerary"));
+const MyTrips = lazy(() => import("./pages/MyTrips"));
 const Explore = lazy(() => import("./pages/Explore"));
 const FlightIntentGuidePage = lazy(() => import("./pages/seo/FlightIntentGuidePage"));
 const SearchHubPage = lazy(() => import("./pages/SearchHubPage"));
@@ -229,6 +231,9 @@ const App = () => (
                   <Route path="/refund-policy" element={<RefundPolicy />} />
                   <Route path="/price-match" element={<PriceMatch />} />
                   <Route path="/trip-planner" element={<TripPlanner />} />
+                  <Route path="/trip-planner/itinerary" element={<TripItinerary />} />
+                  <Route path="/trips" element={<MyTrips />} />
+                  <Route path="/trips/:id" element={<TripItinerary />} />
                   <Route path="/explore" element={<Explore />} />
                   {/* Travel Guides (programmatic city & country guides) */}
                   <Route path="/travel-guides" element={<TravelGuidesHub />} />
