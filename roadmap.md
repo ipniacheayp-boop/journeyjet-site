@@ -16,3 +16,6 @@
 - [x] Expand authored Spanish translations across navigation, homepage, search, deals, coupons, account forms and chatbot controls.
 - [x] Verify EN/ES switching, navigation, refresh, search-state preservation, chatbot controls and main-page headings in the browser.
 - [ ] Verify actual paid checkout, 3DS/provider-hosted fields and chatbot responses in both languages: blocked on approved live payment testing and a bookable hotel rate.
+- [ ] Simplify the homepage and navigation per the uploaded audit; held while the later verification-only request is completed.
+- [x] Add the exact Google Search Console verification tag once in the root index.html head without altering existing metadata.
+- [ ] Verify Google verification tag on tripile.com after production deployment; requires production deployment access and confirmation of GitHub sync.
