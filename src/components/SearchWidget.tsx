@@ -274,10 +274,9 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
     <div className="w-full">
       <Tabs value={searchType} onValueChange={setSearchType} className="w-full">
         {/* Tab Bar */}
-        <TabsList className="grid w-full grid-cols-4 mb-5 h-12 bg-muted rounded-xl p-1 gap-1">
+        <TabsList className="grid w-full grid-cols-4 mb-5 h-12 bg-slate-100 dark:bg-slate-900 rounded-xl p-1 gap-1">
           <TabsTrigger
             value="flights"
-            aria-label={tText("Flights")}
             className="search-tab-trigger search-tab-flights flex items-center gap-2 rounded-lg h-10 text-sm font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm text-muted-foreground"
           >
             <Plane className="tab-icon w-4 h-4" />
@@ -285,7 +284,6 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
           </TabsTrigger>
           <TabsTrigger
             value="hotels"
-            aria-label={tText("Hotels")}
             className="search-tab-trigger search-tab-hotels flex items-center gap-2 rounded-lg h-10 text-sm font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm text-muted-foreground"
           >
             <Hotel className="tab-icon w-4 h-4" />
@@ -293,15 +291,13 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
           </TabsTrigger>
           <TabsTrigger
             value="cars"
-            aria-label={tText("Cars")}
-            className="search-tab-trigger search-tab-cars flex items-center gap-2 rounded-lg h-10 text-sm font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm text-muted-foreground"
+            className="search-tab-trigger search-tab-cars flex items-center gap-2 rounded-lg h-10 text-sm font-semibold data-[state=active]:bg-emerald-600 data-[state=active]:text-white data-[state=active]:shadow-sm data-[state=active]:shadow-emerald-500/30 text-muted-foreground"
           >
             <Car className="car-tab-icon w-4 h-4" />
             <span className="hidden sm:inline">{tText("Cars")}</span>
           </TabsTrigger>
           <TabsTrigger
             value="cruise"
-            aria-label={tText("Cruise")}
             className="search-tab-trigger search-tab-cruise flex items-center gap-2 rounded-lg h-10 text-sm font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm text-muted-foreground"
           >
             <Ship className="tab-icon w-4 h-4" />
@@ -431,7 +427,7 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
             </div>
 
             {/* Row 2: Travellers / Class / Submit */}
-            <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
               <div className="space-y-1.5">
                 <Label
                   htmlFor="passengers"
@@ -524,7 +520,7 @@ const SearchWidget = ({ defaultTab = "flights", isAgentBooking = false, agentId 
                 size="lg"
                 className="h-12 w-full gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-xl shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 hover:-translate-y-0.5 transition-all text-[15px]"
               >
-                <Search className="w-4 h-4 col-span-2 lg:col-span-1" />
+                <Search className="w-4 h-4" />
                 {tText("Search Flights")}</Button>
             </div>
           </form>

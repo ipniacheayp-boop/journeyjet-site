@@ -58,7 +58,7 @@ const DuffelDealCard = ({ deal, index = 0, onSelect }: DuffelDealCardProps) => {
       transition={{ duration: 0.3, delay: Math.min(index, 8) * 0.04 }}
       className="group h-full"
     >
-      <div className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-all duration-300 hover:shadow-md">
+      <div className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-border/50 bg-card shadow-lg transition-all duration-300 hover:shadow-2xl">
         <div className="relative h-44 overflow-hidden bg-muted">
           <img
             src={image}
@@ -70,7 +70,7 @@ const DuffelDealCard = ({ deal, index = 0, onSelect }: DuffelDealCardProps) => {
             sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 25vw"
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
-          <div className="absolute inset-0 bg-foreground/15" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
 
           {deal.isCheapestOnRoute && (
             <Badge className="absolute left-3 top-3 border-0 bg-primary text-primary-foreground font-semibold shadow-lg">
@@ -89,11 +89,11 @@ const DuffelDealCard = ({ deal, index = 0, onSelect }: DuffelDealCardProps) => {
                 loading="lazy"
                 width={24}
                 height={24}
-                className="h-6 w-6 rounded bg-background p-0.5"
+                className="h-6 w-6 rounded bg-white p-0.5"
                 onError={() => setLogoFailed(true)}
               />
             ) : (
-              <span className="flex h-6 w-6 items-center justify-center rounded bg-background/90 text-foreground">
+              <span className="flex h-6 w-6 items-center justify-center rounded bg-white/90 text-foreground">
                 <Plane className="h-3.5 w-3.5" />
               </span>
             )}
@@ -108,7 +108,7 @@ const DuffelDealCard = ({ deal, index = 0, onSelect }: DuffelDealCardProps) => {
           {deal.cabinClass && (
             <Badge
               variant="outline"
-              className="absolute bottom-3 right-3 border-border bg-background/90 text-foreground capitalize"
+              className="absolute bottom-3 right-3 border-white/30 bg-black/50 text-white capitalize"
             >
               {tText(deal.cabinClass.replace(/_/g, " "))}
             </Badge>
@@ -157,18 +157,18 @@ const DuffelDealCard = ({ deal, index = 0, onSelect }: DuffelDealCardProps) => {
                   </p>
                 )}
                 <div className="flex items-baseline gap-1">
-                  <span className="text-2xl font-semibold text-primary">
+                  <span className="text-3xl font-black text-primary">
                     {formatMoney(deal.price, deal.currency)}
                   </span>
                   <span className="text-sm text-muted-foreground">{tText("/person")}</span>
                 </div>
               </div>
               {hasSavings ? (
-                <p className="text-xs font-semibold text-success">
+                <p className="text-xs font-semibold text-green-600 dark:text-green-400">
                   {tText("Save ")}{formatMoney(deal.savings!, deal.currency)}
                 </p>
               ) : (
-                <p className="text-xs font-semibold text-muted-foreground">{tText("Current fare")}</p>
+                <p className="text-xs font-semibold text-muted-foreground">{tText("Lowest available fare")}</p>
               )}
             </div>
 
