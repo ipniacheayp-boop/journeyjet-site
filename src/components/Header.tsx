@@ -57,14 +57,19 @@ const serviceLinks = [
     linkTitle: "Compare car rentals — Tripile",
   },
   { label: "Deals", href: "/deals", icon: Tag, linkTitle: "Today's travel deals on Tripile" },
-  { label: "Trip Planner", href: "/trip-planner", icon: MapIcon, linkTitle: "Plan your trip with the Tripile AI trip planner" },
-  { label: "Trending", href: "/explore", icon: TrendingUp, linkTitle: "Trending destinations — live Google Trends on Tripile" },
-  { label: "Coupons", href: "/coupons", icon: BadgeDollarSign, linkTitle: "Tripile travel coupons and promo codes" },
-  { label: "Flight Status", href: "/flight-status", icon: PlaneTakeoff, linkTitle: "Check flight status — Tripile" },
+  { label: "Explore", href: "/explore", icon: TrendingUp, linkTitle: "Explore travel destinations on Tripile" },
 ];
 
 // Secondary utility links — lower priority, go in right area
 const utilityLinks = [
+  { label: "Trip Planner", href: "/trip-planner", icon: MapIcon, linkTitle: "Plan your trip with the Tripile AI trip planner" },
+  { label: "Coupons", href: "/coupons", icon: BadgeDollarSign, linkTitle: "Tripile travel coupons and promo codes" },
+  { label: "Flight Status", href: "/flight-status", icon: PlaneTakeoff, linkTitle: "Check flight status — Tripile" },
+  { label: "Travel Guides", href: "/travel-guides", linkTitle: "Tripile travel guides" },
+  { label: "Travel Blog", href: "/blog", linkTitle: "Tripile travel tips" },
+  { label: "Cruises", href: "/cruise-deals", linkTitle: "Explore cruises" },
+  { label: "Flight Tracker", href: "/flight-tracker", linkTitle: "Track flights" },
+  { label: "Online Check-in", href: "/webcheck-in", linkTitle: "Airline check-in links" },
   { label: "Reviews", href: "/reviews", linkTitle: "Tripile customer reviews" },
   { label: "Support", href: "/support", linkTitle: "Tripile customer support — 24/7 help" },
   { label: "About", href: "/about", linkTitle: "About Tripile — US flights, hotels & car rentals" },
@@ -109,43 +114,17 @@ const Header = () => {
     const url = new URL(href, window.location.origin);
     return location.pathname === url.pathname;
   };
-  const trustItems = [
-    { icon: ShieldCheck, label: "Price Match Guarantee" },
-    { icon: Clock, label: "24/7 US Support" },
-    { icon: BadgeDollarSign, label: "No Hidden Fees" },
-  ];
-
   return (
     <>
-      {/* Trust strip — visible on desktop, reinforces US credibility */}
-      <div className="hidden md:block fixed top-0 left-0 right-0 z-[51] bg-slate-900 text-white border-b border-white/10">
-        <div className="container mx-auto px-4">
-          <div className="flex items-center justify-between h-9 text-[11px] font-medium">
-            <div className="flex items-center gap-5">
-              {trustItems.map(({ icon: Icon, label }) => (
-                <span key={label} className="inline-flex items-center gap-1.5 text-white/80">
-                  <Icon className="w-3 h-3 text-sky-400" aria-hidden="true" />
-                  {tText(label)}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-
       <header
-        className={`fixed left-0 right-0 z-50 transition-all duration-300 md:top-9 top-0 ${
-          isScrolled
-            ? "bg-white/97 dark:bg-slate-950/97 backdrop-blur-md shadow-sm border-b border-slate-200/80 dark:border-slate-800/80"
-            : "bg-white/95 dark:bg-slate-950/95 backdrop-blur-sm border-b border-slate-100/80 dark:border-slate-800/50"
-        }`}
+        className={`fixed left-0 right-0 top-0 ${isMobileMenuOpen ? "z-[120]" : "z-50"} border-b border-border bg-background/95 backdrop-blur-md ${isScrolled ? "shadow-sm" : ""}`}
       >
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between h-16 md:h-[68px] gap-4">
             {/* ── Logo ── */}
             <Link
               to="/"
-              className="flex items-center shrink-0 ml-2 lg:ml-6"
+              className="flex items-center shrink-0 "
               title="Tripile — home | cheap flights, hotels & car rentals in the USA"
             >
               <div className="h-9 md:h-11 w-auto flex items-center transition-opacity hover:opacity-80">
@@ -159,7 +138,7 @@ const Header = () => {
             </Link>
 
             {/* ── Primary Service Navigation (Desktop) ── */}
-            <nav className="hidden lg:flex items-center gap-1" aria-label={tText("Primary navigation")}>
+            <nav className="hidden xl:flex items-center gap-0.5" aria-label={tText("Primary navigation")}>
               {serviceLinks.map((link) => {
                 const Icon = link.icon;
                 const active = isActive(link.href);
@@ -168,14 +147,14 @@ const Header = () => {
                     key={link.href}
                     to={link.href}
                     title={link.linkTitle}
-                    className={`group flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all duration-150 ${
+                    className={`group flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-sm font-semibold transition-all duration-150 ${
                       active
                         ? "text-primary bg-primary/8"
-                        : "text-slate-600 dark:text-slate-300 hover:text-primary hover:bg-primary/6 dark:hover:bg-primary/10"
+                        : "text-muted-foreground hover:text-primary hover:bg-primary/6 dark:hover:bg-primary/10"
                     }`}
                   >
                     <Icon
-                      className={`w-3.5 h-3.5 transition-colors ${active ? "text-primary" : "text-slate-400 group-hover:text-primary"}`}
+                      className={`w-3.5 h-3.5 transition-colors ${active ? "text-primary" : "text-muted-foreground group-hover:text-primary"}`}
                     />
                     {tText(link.label)}
                   </Link>
@@ -187,27 +166,27 @@ const Header = () => {
             <div className="flex items-center gap-2 shrink-0">
               {/* Secondary links — desktop only, smaller weight */}
               {/* Company Dropdown */}
-              <div className="hidden xl:flex items-center mr-1">
+              <div className="hidden xl:flex items-center">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
                       variant="ghost"
-                      className="h-9 px-3 rounded-xl text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5"
+                      className="h-9 px-3 rounded-xl text-xs font-medium text-muted-foreground dark:text-muted-foreground hover:text-foreground dark:hover:text-foreground hover:bg-muted flex items-center gap-1.5"
                     >
-                      {tText("Company")}<ChevronDown className="w-3.5 h-3.5 opacity-60" />
+                      {tText("More")}<ChevronDown className="w-3.5 h-3.5 opacity-60" />
                     </Button>
                   </DropdownMenuTrigger>
 
                   <DropdownMenuContent
                     align="end"
-                    className="w-44 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-lg p-1"
+                    className="w-44 rounded-xl border border-border bg-popover shadow-lg p-1"
                   >
                     {utilityLinks.map((link) => (
                       <DropdownMenuItem asChild key={link.href}>
                         <Link
                           to={link.href}
                           title={link.linkTitle}
-                          className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800"
+                          className="rounded-lg px-3 py-2 text-sm font-medium text-foreground cursor-pointer hover:bg-muted"
                         >
                           {tText(link.label)}
                         </Link>
@@ -218,18 +197,18 @@ const Header = () => {
               </div>
 
               {/* Divider */}
-              <div className="hidden xl:block w-px h-5 bg-slate-200 dark:bg-slate-700 mx-1" />
+              <div className="hidden 2xl:block w-px h-5 bg-border mx-1" />
 
               {/* Theme Toggle */}
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                className="rounded-full w-8 h-8 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="rounded-full w-8 h-8 hover:bg-muted"
                 aria-label={tText("Toggle theme")}
               >
-                <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0 text-slate-600 dark:text-slate-300" />
-                <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100 text-slate-300" />
+                <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0 text-muted-foreground" />
+                <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100 text-muted-foreground" />
               </Button>
 
               {/* Language Switcher */}
@@ -238,7 +217,7 @@ const Header = () => {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="hidden lg:flex items-center gap-1 h-8 px-2 rounded-full text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    className="hidden xl:flex items-center gap-0.5 h-8 px-2 rounded-full text-xs font-medium text-muted-foreground hover:bg-muted"
                   >
                     <Globe className="w-3.5 h-3.5" />
                     {language === "en" ? "EN" : "ES"}
@@ -247,7 +226,7 @@ const Header = () => {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="end"
-                  className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 z-[60] rounded-xl shadow-lg min-w-[120px]"
+                  className="bg-popover border-border z-[60] rounded-xl shadow-lg min-w-[120px]"
                 >
                   <DropdownMenuItem onClick={() => toggleLanguage("en")} className="cursor-pointer text-sm">
                     🇺🇸 English
@@ -258,16 +237,6 @@ const Header = () => {
                 </DropdownMenuContent>
               </DropdownMenu>
 
-              {/* Call CTA — Desktop */}
-              <a
-                href="tel:+18009634330"
-                title="Call Tripile 24/7 customer support — 1-800-963-4330"
-                className="hidden md:flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-primary-foreground font-semibold text-xs hover:bg-primary/90 transition-colors shadow-sm"
-              >
-                <Phone className="w-3.5 h-3.5" />
-                <span>1-800-963-4330</span>
-              </a>
-
               {/* Sign In / Account */}
               {user ? (
                 <DropdownMenu>
@@ -275,7 +244,7 @@ const Header = () => {
                     <Button
                       variant="outline"
                       size="sm"
-                      className="gap-1.5 rounded-full border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 h-8 px-3 text-xs font-medium"
+                      className="gap-1.5 rounded-full border-border text-foreground hover:bg-muted h-8 px-3 text-xs font-medium"
                     >
                       <User className="w-3.5 h-3.5" />
                       <span className="hidden sm:inline">
@@ -289,7 +258,7 @@ const Header = () => {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent
                     align="end"
-                    className="z-[60] bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 rounded-xl shadow-lg"
+                    className="z-[60] bg-popover border-border rounded-xl shadow-lg"
                   >
                     {userRole === "admin" && (
                       <>
@@ -303,7 +272,7 @@ const Header = () => {
                             {t("navigation.admin")}
                           </Link>
                         </DropdownMenuItem>
-                        <DropdownMenuSeparator className="bg-slate-100 dark:bg-slate-800" />
+                        <DropdownMenuSeparator className="bg-muted" />
                       </>
                     )}
                     {userRole === "agent" && (
@@ -318,7 +287,7 @@ const Header = () => {
                             {t("navigation.agent")}
                           </Link>
                         </DropdownMenuItem>
-                        <DropdownMenuSeparator className="bg-slate-100 dark:bg-slate-800" />
+                        <DropdownMenuSeparator className="bg-muted" />
                       </>
                     )}
                     <DropdownMenuItem asChild>
@@ -341,13 +310,13 @@ const Header = () => {
                         {t("navigation.myBookings")}
                       </Link>
                     </DropdownMenuItem>
-                    <DropdownMenuSeparator className="bg-slate-100 dark:bg-slate-800" />
+                    <DropdownMenuSeparator className="bg-muted" />
                     <DropdownMenuItem
                       onSelect={(event) => {
                         event.preventDefault();
                         void handleSignOut();
                       }}
-                      className="flex items-center gap-2 text-red-600 dark:text-red-400 cursor-pointer"
+                      className="flex items-center gap-2 text-destructive cursor-pointer"
                     >
                       <LogOut className="w-4 h-4" />
                       {t("navigation.signOut")}
@@ -355,12 +324,12 @@ const Header = () => {
                   </DropdownMenuContent>
                 </DropdownMenu>
               ) : (
-                <div className="hidden sm:flex items-center gap-2">
+                <div className="hidden xl:flex items-center gap-2">
                   <Button
                     size="sm"
                     asChild
                     variant="outline"
-                    className="rounded-full border-slate-300 dark:border-slate-700 h-8 px-4 text-xs font-semibold"
+                    className="rounded-full border-border h-8 px-4 text-xs font-semibold"
                   >
                     <Link to="/auth/signup" title="Create your Tripile account">
                       {tText("Sign Up")}</Link>
@@ -368,7 +337,7 @@ const Header = () => {
                   <Button
                     size="sm"
                     asChild
-                    className="rounded-full bg-slate-900 text-white hover:bg-slate-700 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 font-semibold h-8 px-4 text-xs shadow-none"
+                    className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 font-semibold h-8 px-4 text-xs shadow-none"
                   >
                     <Link to="/auth/signin" title="Sign in to Tripile">
                       {t("navigation.signIn")}
@@ -381,8 +350,10 @@ const Header = () => {
               <Button
                 variant="ghost"
                 size="icon"
-                className="lg:hidden rounded-full h-9 w-9 text-slate-700 dark:text-slate-300 ml-1"
+                className="xl:hidden rounded-full h-9 w-9 text-foreground ml-1"
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                aria-expanded={isMobileMenuOpen}
+                aria-controls="mobile-navigation"
                 aria-label={isMobileMenuOpen ? tText("Close menu") : tText("Open menu")}
               >
                 {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -392,10 +363,10 @@ const Header = () => {
 
           {/* ── Mobile Menu ── */}
           {isMobileMenuOpen && (
-            <div className="lg:hidden absolute left-0 right-0 top-16 md:top-[68px] bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 shadow-xl pb-6 px-4 z-50">
+            <div id="mobile-navigation" className="xl:hidden absolute left-0 right-0 top-16 md:top-[68px] max-h-[calc(100dvh-68px)] overflow-y-auto bg-popover border-t border-border shadow-xl pb-6 px-4 z-50">
               {/* Services group */}
               <div className="pt-4 pb-2">
-                <p className="px-2 mb-2 text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
+                <p className="px-2 mb-2 text-[11px] font-semibold text-muted-foreground dark:text-muted-foreground uppercase tracking-widest">
                   {tText("Travel")}</p>
                 <nav className="grid grid-cols-2 gap-1">
                   {serviceLinks.map((link) => {
@@ -406,7 +377,7 @@ const Header = () => {
                         to={link.href}
                         title={link.linkTitle}
                         onClick={() => setIsMobileMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3 py-3 text-sm font-semibold text-slate-800 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-900 rounded-xl transition-colors"
+                        className="flex items-center gap-2.5 px-3 py-3 text-sm font-semibold text-foreground hover:bg-muted rounded-xl transition-colors"
                       >
                         <span className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
                           <Icon className="w-4 h-4 text-primary" />
@@ -419,9 +390,9 @@ const Header = () => {
               </div>
 
               {/* Company links */}
-              <div className="pt-1 pb-2 border-t border-slate-100 dark:border-slate-800 mt-2">
-                <p className="px-2 mb-2 mt-3 text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
-                  {tText("Company")}</p>
+              <div className="pt-1 pb-2 border-t border-border mt-2">
+                <p className="px-2 mb-2 mt-3 text-[11px] font-semibold text-muted-foreground dark:text-muted-foreground uppercase tracking-widest">
+                  {tText("Travel Resources")}</p>
                 <nav className="flex flex-col gap-0.5">
                   {utilityLinks.map((link) => (
                     <Link
@@ -429,7 +400,7 @@ const Header = () => {
                       to={link.href}
                       title={link.linkTitle}
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="px-3 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900 rounded-lg transition-colors"
+                      className="px-3 py-2.5 text-sm font-medium text-foreground hover:bg-muted rounded-lg transition-colors"
                     >
                       {tText(link.label)}
                     </Link>
@@ -438,8 +409,8 @@ const Header = () => {
               </div>
 
               {/* Language */}
-              <div className="pt-3 border-t border-slate-100 dark:border-slate-800 mt-2">
-                <p className="px-2 mb-2 text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
+              <div className="pt-3 border-t border-border mt-2">
+                <p className="px-2 mb-2 text-[11px] font-semibold text-muted-foreground dark:text-muted-foreground uppercase tracking-widest">
                   {tText("Language")}</p>
                 <div className="flex gap-2 px-1">
                   <Button
@@ -449,7 +420,7 @@ const Header = () => {
                       toggleLanguage("en");
                       setIsMobileMenuOpen(false);
                     }}
-                    className="rounded-lg flex-1 border-slate-200 dark:border-slate-800 text-sm"
+                    className="rounded-lg flex-1 border-border text-sm"
                   >
                     🇺🇸 EN
                   </Button>
@@ -460,7 +431,7 @@ const Header = () => {
                       toggleLanguage("es");
                       setIsMobileMenuOpen(false);
                     }}
-                    className="rounded-lg flex-1 border-slate-200 dark:border-slate-800 text-sm"
+                    className="rounded-lg flex-1 border-border text-sm"
                   >
                     🇪🇸 ES
                   </Button>
@@ -468,7 +439,7 @@ const Header = () => {
               </div>
 
               {!user && (
-                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 mt-2 grid grid-cols-2 gap-2 px-1">
+                <div className="pt-3 border-t border-border mt-2 grid grid-cols-2 gap-2 px-1">
                   <Button asChild variant="outline" className="rounded-lg">
                     <Link to="/auth/signup" onClick={() => setIsMobileMenuOpen(false)}>
                       {tText("Sign Up")}</Link>
@@ -485,20 +456,6 @@ const Header = () => {
         </div>
       </header>
 
-      {/* Floating Mobile Call Button */}
-      <a
-        href="tel:+18009634330"
-        title="Call Tripile now — 1-800-963-4330"
-        className="fixed md:hidden bottom-4 left-4 right-4 z-[90] flex items-center justify-between px-5 py-4 rounded-2xl bg-primary text-primary-foreground shadow-xl hover:bg-primary/90 transition-colors"
-      >
-        <div className="flex flex-col">
-          <span className="text-sm font-bold tracking-tight">{tText("Call Us Now")}</span>
-          <span className="text-xs opacity-90 font-medium">1-800-963-4330</span>
-        </div>
-        <div className="bg-white/20 p-2.5 rounded-full">
-          <Phone className="w-5 h-5" />
-        </div>
-      </a>
     </>
   );
 };

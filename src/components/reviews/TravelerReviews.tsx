@@ -96,6 +96,8 @@ const TravelerReviews = ({ variant = "home" }: Props) => {
   const hasAny = (stats?.total ?? 0) > 0;
   const HeadingTag = variant === "page" ? "h1" : "h2";
 
+  if (variant === "home" && (isLoading || isError || !hasAny || reviews.length === 0)) return null;
+
   return (
     <section className="bg-background py-14 md:py-20" aria-labelledby="traveler-reviews-heading">
       <div className="container mx-auto px-4">
