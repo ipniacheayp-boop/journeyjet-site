@@ -69,12 +69,12 @@ serve(async (req) => {
       console.error('Auto-confirm simulation error:', e);
     }
 
-    // Currency conversion using exchangerate.host
+    // Currency conversion using ECB daily rates (exchangerate.host response format)
     let amountInr = null;
     if (booking.currency === 'USD') {
       try {
         const convertResponse = await fetch(
-          `https://api.exchangerate.host/convert?from=USD&to=INR&amount=${booking.amount}`
+          `https://allratestoday.com/api/compat/exchangerate-host/convert?from=USD&to=INR&amount=${booking.amount}`
         );
         const convertData = await convertResponse.json();
         const rate = convertData?.info?.rate || 83;
